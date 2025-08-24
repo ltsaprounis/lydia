@@ -1,0 +1,97 @@
+[project]
+name = "lydia"
+version = "0.1.0"
+authors = [{ name = "Leonidas Tsapounis", email = "leonidas.d.tsaprounis@haleon.com" }]
+description = "Chess engine"
+readme = "README.md"
+requires-python = "~=3.13"
+dependencies = [ ]
+
+[project.optional-dependencies]
+dev = [
+    "pytest >=8.1.1,<9",
+    "ruff"
+]
+
+[tool.pytest.ini_options]
+addopts = "--doctest-modules --doctest-continue-on-failure"
+log_cli = "True"
+
+[tool.ruff]
+# Exclude a variety of commonly ignored directories.
+exclude = [
+    ".bzr",
+    ".direnv",
+    ".eggs",
+    ".git",
+    ".git-rewrite",
+    ".hg",
+    ".mypy_cache",
+    ".nox",
+    ".pants.d",
+    ".pytype",
+    ".ruff_cache",
+    ".svn",
+    ".tox",
+    ".venv",
+    "__pypackages__",
+    "_build",
+    "buck-out",
+    "build",
+    "dist",
+    "node_modules",
+    "venv",
+    "tools/cookiecutter_templates",
+    "*.ipynb"
+]
+
+# Same as Black.
+line-length = 88
+indent-width = 4
+
+# Assume Python 3.11
+target-version = "py313"
+
+[tool.ruff.lint]
+# Enable Pyflakes (`F`) and a subset of the pycodestyle (`E`)  codes by default.
+# Unlike Flake8, Ruff doesn't enable pycodestyle warnings (`W`) or
+# McCabe complexity (`C901`) by default.
+select = [
+    "E4",
+    "E7",
+    "E9",
+    "F",
+    "I",  # isort rules
+    "E501",
+    "D" # pydocstyle rules
+]
+ignore = [
+    "D400",  # First line should end with a period.
+    "D401",  # First line should be in imperative mood.
+    "D100",
+]
+
+# Allow fix for all enabled rules (when `--fix`) is provided.
+fixable = ["ALL"]
+unfixable = []
+
+# Allow unused variables when underscore-prefixed.
+dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
+
+[tool.ruff.format]
+# Like Black, use double quotes for strings.
+quote-style = "double"
+
+# Like Black, indent with spaces, rather than tabs.
+indent-style = "space"
+
+# Like Black, respect magic trailing commas.
+skip-magic-trailing-comma = false
+
+# Like Black, automatically detect the appropriate line ending.
+line-ending = "auto"
+
+# Docstring styles.
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
