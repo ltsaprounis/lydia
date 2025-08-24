@@ -1,45 +1,8 @@
 """Python chess cli"""
 import argparse
 
-CHESS_SYMBOLS = [
-    # white
-    "♔", # king
-    "♕", # queen
-    "♖", # rook
-    "♗", # bishop
-    "♘", # knight
-    "♙", # pawn 
+from lydia.constants import *
 
-    # black
-    "♚", # king
-    "♛", # queen
-    "♜", # rook
-    "♝", # bishop
-    "♞", # knight
-    "♟", # pawn 
-]
-
-# Following the fen notation. 
-CHESS_CHARS = [
-    # white
-    "K", # king
-    "Q", # queen
-    "R", # rook
-    "B", # bishop
-    "N", # knight
-    "P", # pawn 
-
-    # black
-    "k", # king
-    "q", # queen
-    "r", # rook
-    "b", # bishop
-    "n", # knight
-    "p", # pawn 
-]
-
-symbol_to_char = dict(zip(CHESS_SYMBOLS, CHESS_CHARS))
-char_to_symbol = dict(zip(CHESS_CHARS, CHESS_SYMBOLS))
 
 # TODO: will have to remove this later, keeping it for now in case it's useful for
 # debugging.

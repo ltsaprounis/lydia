@@ -21,4 +21,75 @@ string for the board representation.
  notation lower case `p, r, n, b, k, q` represent black's pieces and upper case
  `P, R, N, B, K, Q` represent white's pieces.
 
+## UCI
+The minimum UCI requirements for some popular platforms (mostly SPRT) are:   
+
+**GUI to Engine:**
+* `go`  
+    start calculating on the current position set up with the "position" command.
+	There are a number of commands that can follow this command, all will be sent in the same string.
+	If one command is not sent its value should be interpreted as it would not influence the search.
+	* wtime <x>
+		white has x msec left on the clock
+	* btime <x>
+		black has x msec left on the clock
+	* winc <x>
+		white increment per move in mseconds if x > 0
+	* binc <x>
+		black increment per move in mseconds if x > 0
+	* movestogo <x>
+      there are x moves to the next time control,
+		this will only be sent if x > 0,
+		if you don't get this and get the wtime and btime it's sudden death
+* `uci`  
+    tell engine to use the uci (universal chess interface),
+	this will be sent once as a first command after program boot
+	to tell the engine to switch to uci mode.
+	After receiving the uci command the engine must identify itself with the "id" command
+	and send the "option" commands to tell the GUI which engine settings the engine supports if any.
+	After that the engine should send "uciok" to acknowledge the uci mode.
+	If no uciok is sent within a certain time period, the engine task will be killed by the GUI.
+* `isready`  
+	this is used to synchronize the engine with the GUI. When the GUI has sent a command or
+	multiple commands that can take some time to complete,
+	this command can be used to wait for the engine to be ready again or
+	to ping the engine to find out if it is still alive.
+	E.g. this should be sent after setting the path to the tablebases as this can take some time.
+	This command is also required once before the engine is asked to do any search
+	to wait for the engine to finish initializing.
+	This command must always be answered with "readyok" and can be sent also when the engine is calculating
+	in which case the engine should also immediately answer with "readyok" without stopping the search.
+* `ucinewgame`  
+   this is sent to the engine when the next search (started with "position" and "go") will be from
+   a different game. This can be a new game the engine should play or a new game it should analyse but
+   also the next position from a testsuite with positions only.
+   If the GUI hasn't sent a "ucinewgame" before the first "position" command, the engine shouldn't
+   expect any further ucinewgame commands as the GUI is probably not supporting the ucinewgame command.
+   So the engine should not rely on this command even though all new GUIs should support it.
+   As the engine's reaction to "ucinewgame" can take some time the GUI should always send "isready"
+   after "ucinewgame" to wait for the engine to finish its operation.
+
+* `position [fen <fenstring> | startpos ]  moves <move1> .... <movei>`  
+	set up the position described in fenstring on the internal board and
+	play the moves on the internal chess board.
+	if the game was played  from the start position the string "startpos" will be sent
+	Note: no "new" command is needed. However, if this position is from a different game than
+	the last position sent to the engine, the GUI should have sent a "ucinewgame" inbetween.
+
+**Engine to GUI**
+The engine sends commands like `bestmove e4e5`. UCI uses a variant of the long algebraic
+notation, where we specify the square where the piece is and the square the piece goes,
+if the pawn promotes then another character is added with the piece type we choose to
+promote to. Examples:
+* (from the starting position) e2 e4: Move the king's pawn to e4
+* e1g1: Kingside castle for white
+* e1ci: Queenside castle for white
+* e8g8: Kingside castle for black
+* e8c8: Queenside castle for black
+* e7e8q: e pawn promotes to a queen.
+
+For more information check the following:
+* minimum UCI requirements:
+https://www.chessprogramming.org/Sequential_Probability_Ratio_Test#Minimum_UCI_Requirements
+* UCI specification: https://www.shredderchess.com/download.html
 
