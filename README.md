@@ -5,7 +5,8 @@ Why call it lydia? Long story, but to make a long story short, it's named after 
 used to play chess.
 
 ## How to play
-The ambition is that the engine will support the [UCI standard]().
+The ambition is that the engine will support the
+[UCI standard](https://en.wikipedia.org/wiki/Universal_Chess_Interface).
 
 You will also be able to play a fancy CLI. Just zooom in a lot in your terminal.  
 ![cli image](./images/board_cli.png)
