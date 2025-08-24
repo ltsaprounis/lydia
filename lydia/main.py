@@ -159,13 +159,11 @@ def format_board(board: str) -> str:
         if s == "\n":
             row -= 1
             col = 0
-            new_s = f"\n{row} "
-        elif row == 0:
-            pass
+            if row != 0:
+                new_s = f"\n{row} "
         elif (row + col) % 2 == 1:
             # if the row is even and the col is odd then the square is white
             new_s = f"\x1b[38;5;0m\x1b[48;5;41m {s} \x1b[0m"
-
         elif (row + col) % 2 == 0:
             # if the row is even and the col is even then the square is black
             new_s = f"\x1b[38;5;0m\x1b[48;5;230m {s} \x1b[0m"
@@ -174,7 +172,7 @@ def format_board(board: str) -> str:
         new_board += new_s
 
     new_board = new_board.replace(".", " ")
-    new_board += " a  b  c  d  e  f  g  h "
+    new_board += "   a  b  c  d  e  f  g  h "
 
     return new_board
 
