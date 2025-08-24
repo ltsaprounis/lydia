@@ -77,7 +77,7 @@ def fen_to_board(fen: str) -> str:
             rank_count -= 1
             board += f"\n{rank_count}"
         elif s.isnumeric():
-            board += (int(s)) * "  "
+            board += (int(s)) * " ."
         elif s in CHESS_CHARS:
             board += " " + s
         else:
@@ -87,10 +87,11 @@ def fen_to_board(fen: str) -> str:
 
     return board
 
-# TODO: This is not working well due to the space between the symbols. I need to fix it and
-# add 3 spaces around each square.
+
 def format_board(board: str) -> str:
     """Formats the board string to look more like a chess board."""
+    board = board.replace(" ", "")
+    board = board.replace("abcdefgh", "")
     for char, symbol in char_to_symbol.items():
         board = board.replace(char, symbol)
 
@@ -104,26 +105,29 @@ def format_board(board: str) -> str:
         elif s == "\n":
             row -= 1
             col = 0
-        elif col < 3:
-            pass
+        elif col < 2:
+            new_s = s + " "
         elif (row % 2 == 0) and (col % 2 == 1):
             # if the row is even and the col is odd then the square is white
-            new_s = f"\x1b[38;5;0m\x1b[48;5;41m{s}\x1b[0m"
+            new_s = f"\x1b[38;5;0m\x1b[48;5;41m {s} \x1b[0m"
 
         elif (row % 2 == 0) and (col % 2 == 0):
             # if the row is even and the col is even then the square is black
-            new_s = f"\x1b[38;5;0m\x1b[48;5;230m{s}\x1b[0m"
+            new_s = f"\x1b[38;5;0m\x1b[48;5;230m {s} \x1b[0m"
 
         elif (row % 2 == 1) and (col % 2 == 0):
             # if the row is odd and the col is even then the square is white
-            new_s = f"\x1b[38;5;0m\x1b[48;5;41m{s}\x1b[0m"
+            new_s = f"\x1b[38;5;0m\x1b[48;5;41m {s} \x1b[0m"
 
         elif (row % 2 == 1) and (col % 2 == 1): 
-            # if the row is odd and the col is odd then the squar is black
-            new_s = f"\x1b[38;5;0m\x1b[48;5;230m{s}\x1b[0m"
+            # if the row is odd and the col is odd then the square is black
+            new_s = f"\x1b[38;5;0m\x1b[48;5;230m {s} \x1b[0m"
 
         col += 1
         new_board += new_s
+
+    new_board = new_board.replace(".", " ")
+    new_board += "   a  b  c  d  e  f  g  h "
 
     return new_board
 
@@ -134,5 +138,5 @@ if  __name__ == "__main__":
     args = parser.parse_args()
     fen = args.fen
 
-    print(fen_to_board(fen))
+    print(format_board(fen_to_board(fen)))
 
