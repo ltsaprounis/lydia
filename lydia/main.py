@@ -19,6 +19,7 @@ CHESS_SYMBOLS = [
     "♟", # pawn 
 ]
 
+# Following the fen notation. 
 CHESS_CHARS = [
     # white
     "K", # king
@@ -40,7 +41,9 @@ CHESS_CHARS = [
 symbol_to_char = dict(zip(CHESS_SYMBOLS, CHESS_CHARS))
 char_to_symbol = dict(zip(CHESS_CHARS, CHESS_SYMBOLS))
 
-def fen_to_board(fen: str) -> str:
+# TODO: will have to remove this later, keeping it for now in case it's useful for
+# debugging.
+def fen_to_board_old(fen: str) -> str:
     """Prints the board from a fen string.
 
     Examples
@@ -88,25 +91,77 @@ def fen_to_board(fen: str) -> str:
     return board
 
 
+def fen_to_board(fen: str) -> str:
+    """Prints the board from a fen string.
+
+    Examples
+    --------
+    >>> print(fen_to_board_repr("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"))
+    #########
+    #########
+    #rnbqkbnr
+    #pppppppp
+    #........
+    #........
+    #........
+    #........
+    #PPPPPPPP
+    #RNBQKBNR
+    #########
+    #########
+    <BLANKLINE>
+    >>> print(fen_to_board_repr(
+    ...     "rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2")
+    ... )
+    #########
+    #########
+    #rnbqkbnr
+    #pp.ppppp
+    #........
+    #..p.....
+    #....P...
+    #.....N..
+    #PPPP.PPP
+    #RNBQKB.R
+    #########
+    #########
+    <BLANKLINE>
+    """
+    pos = fen.split()[0]
+    board = 2 * (9 * "#" + "\n")
+    board += "#"
+    for s in pos:
+        if s == "/":
+            board += f"\n#"
+        elif s.isnumeric():
+            board += (int(s)) * "."
+        elif s in CHESS_CHARS:
+            board += s
+        else:
+            raise ValueError(f"{s} is not a valid character for the position part of FEN")
+    board += 2 * ("\n" + 9 * "#")
+    board += "\n"
+    return board
+
+
 def format_board(board: str) -> str:
     """Formats the board string to look more like a chess board."""
-    board = board.replace(" ", "")
-    board = board.replace("abcdefgh", "")
+    board = board.replace("#", "")
+    board = board[2:-2]
     for char, symbol in char_to_symbol.items():
         board = board.replace(char, symbol)
 
-    new_board = ""
+    new_board = "8 "
     row = 8
     col = 1
     for s in board:
         new_s = s
-        if row == 0:
-            pass
-        elif s == "\n":
+        if s == "\n":
             row -= 1
             col = 0
-        elif col < 2:
-            new_s = s + " "
+            new_s = f"\n{row} "
+        elif row == 0:
+            pass
         elif (row + col) % 2 == 1:
             # if the row is even and the col is odd then the square is white
             new_s = f"\x1b[38;5;0m\x1b[48;5;41m {s} \x1b[0m"
@@ -119,7 +174,7 @@ def format_board(board: str) -> str:
         new_board += new_s
 
     new_board = new_board.replace(".", " ")
-    new_board += "   a  b  c  d  e  f  g  h "
+    new_board += " a  b  c  d  e  f  g  h "
 
     return new_board
 
