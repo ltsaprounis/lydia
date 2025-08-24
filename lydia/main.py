@@ -48,10 +48,10 @@ def fen_to_board(fen: str) -> str:
     >>> print(fen_to_board("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"))
     8 r n b q k b n r
     7 p p p p p p p p
-    6                
-    5                
-    4                
-    3                
+    6 . . . . . . . .
+    5 . . . . . . . .
+    4 . . . . . . . .
+    3 . . . . . . . .
     2 P P P P P P P P
     1 R N B Q K B N R
       a b c d e f g h
@@ -59,13 +59,13 @@ def fen_to_board(fen: str) -> str:
     ...     "rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2")
     ... )
     8 r n b q k b n r
-    7 p p   p p p p p
-    6                
-    5     p          
-    4         P      
-    3           N    
-    2 P P P P   P P P
-    1 R N B Q K B   R
+    7 p p . p p p p p
+    6 . . . . . . . .
+    5 . . p . . . . .
+    4 . . . . P . . .
+    3 . . . . . N . .
+    2 P P P P . P P P
+    1 R N B Q K B . R
       a b c d e f g h
     """
     pos = fen.split()[0]
@@ -107,20 +107,12 @@ def format_board(board: str) -> str:
             col = 0
         elif col < 2:
             new_s = s + " "
-        elif (row % 2 == 0) and (col % 2 == 1):
+        elif (row + col) % 2 == 1:
             # if the row is even and the col is odd then the square is white
             new_s = f"\x1b[38;5;0m\x1b[48;5;41m {s} \x1b[0m"
 
-        elif (row % 2 == 0) and (col % 2 == 0):
+        elif (row + col) % 2 == 0:
             # if the row is even and the col is even then the square is black
-            new_s = f"\x1b[38;5;0m\x1b[48;5;230m {s} \x1b[0m"
-
-        elif (row % 2 == 1) and (col % 2 == 0):
-            # if the row is odd and the col is even then the square is white
-            new_s = f"\x1b[38;5;0m\x1b[48;5;41m {s} \x1b[0m"
-
-        elif (row % 2 == 1) and (col % 2 == 1): 
-            # if the row is odd and the col is odd then the square is black
             new_s = f"\x1b[38;5;0m\x1b[48;5;230m {s} \x1b[0m"
 
         col += 1
