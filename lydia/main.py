@@ -284,7 +284,7 @@ def get_legal_squares(piece_pos: int, board: str) -> list[int]:
             if target_square_str == ".":
                 legal_squares.append(target_square_pos)
             # if the target square is out of bounds the piece can't go
-            elif target_square_str not in ("#", "\n"):
+            elif target_square_str in ("#", "\n"):
                 pass
             # if the target square is occupied by an opposite color piece then we can go
             elif piece_white ^ target_square_str.isupper():
