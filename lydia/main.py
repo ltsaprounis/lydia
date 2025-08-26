@@ -131,10 +131,10 @@ def format_board(board: str) -> str:
                 new_s = f"\n{row} "
         elif (row + col) % 2 == 1:
             # if the row is even and the col is odd then the square is white
-            new_s = f"\x1b[38;5;0m\x1b[48;5;41m {s} \x1b[0m"
+            new_s = f"\x1b[38;5;0m\x1b[48;5;230m {s} \x1b[0m"
         elif (row + col) % 2 == 0:
             # if the row is even and the col is even then the square is black
-            new_s = f"\x1b[38;5;0m\x1b[48;5;230m {s} \x1b[0m"
+            new_s = f"\x1b[38;5;0m\x1b[48;5;41m {s} \x1b[0m"
 
         col += 1
         new_board += new_s
@@ -175,13 +175,48 @@ def get_square_index(row: int, col: int) -> int:
     return pos
 
 
+# TODO: consider refactoring this and/or merging it with format_board.
 def color_squares(
     board: str,
-    squares: list[int],
-    colors: tuple[str, str]=("\x1b[38;5;0m\x1b[48;5;230m", "\x1b[38;5;0m\x1b[48;5;230m") 
+    squares: list[tuple[int, int]],
+    colors: tuple[str, str]=("\x1b[38;5;0m\x1b[48;5;209m", "\x1b[38;5;0m\x1b[48;5;160m") 
 ) -> str:
     """Formats the board and colors some specific squares."""
-    return board
+    board = board.replace("#", "")
+    board = board[2:-2]
+    for char, symbol in char_to_symbol.items():
+        board = board.replace(char, symbol)
+
+    new_board = "8 "
+    row = 8
+    col = 1
+    for s in board:
+        new_s = s
+        if s == "\n":
+            row -= 1
+            col = 0
+            if row != 0:
+                new_s = f"\n{row} "
+        elif (row + col) % 2 == 1:
+            # if the row is even and the col is odd then the square is white
+            if (row - 1, col - 1) in squares:
+                new_s = f"{colors[0]} {s} \x1b[0m"
+            else:
+                new_s = f"\x1b[38;5;0m\x1b[48;5;230m {s} \x1b[0m"
+        elif (row + col) % 2 == 0:
+            # if the row is even and the col is even then the square is black
+            if (row - 1, col - 1) in squares:
+                new_s = f"{colors[1]} {s} \x1b[0m"
+            else:
+                new_s = f"\x1b[38;5;0m\x1b[48;5;41m {s} \x1b[0m"
+
+        col += 1
+        new_board += new_s
+
+    new_board = new_board.replace(".", " ")
+    new_board += "   a  b  c  d  e  f  g  h "
+
+    return new_board
 
 
 if  __name__ == "__main__":
@@ -192,4 +227,5 @@ if  __name__ == "__main__":
     fen = args.fen
 
     print(format_board(fen_to_board(fen)))
+    print(color_squares(fen_to_board(fen), squares=[(1, 1), (0, 1), (0, 0), (1, 0)]))
 
