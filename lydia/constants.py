@@ -2,6 +2,21 @@
 
 STARTING_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 
+STARTING_BOARD = (
+    "#########\n"
+    "#########\n"
+    "#rnbqkbnr\n"
+    "#pppppppp\n"
+    "#........\n"
+    "#........\n"
+    "#........\n"
+    "#........\n"
+    "#PPPPPPPP\n"
+    "#RNBQKBNR\n"
+    "#########\n"
+    "#########\n"
+)
+
 CHESS_SYMBOLS = [
     # white
     "♔", # king

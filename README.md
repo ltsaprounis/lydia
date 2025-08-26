@@ -76,7 +76,7 @@ The minimum UCI requirements for some popular platforms (mostly SPRT) are:
 	Note: no "new" command is needed. However, if this position is from a different game than
 	the last position sent to the engine, the GUI should have sent a "ucinewgame" inbetween.
 
-**Engine to GUI**
+**Engine to GUI**  
 The engine sends commands like `bestmove e4e5`. UCI uses a variant of the long algebraic
 notation, where we specify the square where the piece is and the square the piece goes,
 if the pawn promotes then another character is added with the piece type we choose to

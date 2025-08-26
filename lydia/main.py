@@ -4,6 +4,11 @@ import argparse
 from lydia.constants import *
 
 
+#TODOs:
+# 1. Show the legal moves in different color for a selected piece.
+# 2. Play a game move to move with a waiting period
+
+
 # TODO: will have to remove this later, keeping it for now in case it's useful for
 # debugging.
 def fen_to_board_old(fen: str) -> str:
@@ -11,7 +16,7 @@ def fen_to_board_old(fen: str) -> str:
 
     Examples
     --------
-    >>> print(fen_to_board("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"))
+    >>> print(fen_to_board_old("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"))
     8 r n b q k b n r
     7 p p p p p p p p
     6 . . . . . . . .
@@ -21,7 +26,7 @@ def fen_to_board_old(fen: str) -> str:
     2 P P P P P P P P
     1 R N B Q K B N R
       a b c d e f g h
-    >>> print(fen_to_board(
+    >>> print(fen_to_board_old(
     ...     "rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2")
     ... )
     8 r n b q k b n r
@@ -59,7 +64,7 @@ def fen_to_board(fen: str) -> str:
 
     Examples
     --------
-    >>> print(fen_to_board_repr("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"))
+    >>> print(fen_to_board("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"))
     #########
     #########
     #rnbqkbnr
@@ -73,7 +78,7 @@ def fen_to_board(fen: str) -> str:
     #########
     #########
     <BLANKLINE>
-    >>> print(fen_to_board_repr(
+    >>> print(fen_to_board(
     ...     "rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2")
     ... )
     #########
@@ -138,6 +143,46 @@ def format_board(board: str) -> str:
     new_board += "   a  b  c  d  e  f  g  h "
 
     return new_board
+
+
+def get_square_index(row: int, col: int) -> int:
+    """Get the position of the square in the 10x12 board representation string.
+
+    Note: the row and column indeces start at 0, hence they go from 0 to 7.
+
+    Examples:
+    >>> from lydia.constants import STARTING_BOARD
+    >>> STARTING_BOARD[get_square_index(0, 0)]
+    'r'
+    >>> STARTING_BOARD[get_square_index(7, 7)]
+    'R'
+    >>> STARTING_BOARD[get_square_index(0, 3)]
+    'q'
+    >>> STARTING_BOARD[get_square_index(7, 3)]
+    'Q'
+
+    Parameters
+    ----------
+    row : int
+    col : int
+
+    Returns
+    -------
+    int
+    """
+    # 19 elements in the top blank rows and one blank element in the first valid row.
+    pos = 20 + row * 10 + col + 1
+    return pos
+
+
+def color_squares(
+    board: str,
+    squares: list[int],
+    colors: tuple[str, str]=("\x1b[38;5;0m\x1b[48;5;230m", "\x1b[38;5;0m\x1b[48;5;230m") 
+) -> str:
+    """Formats the board and colors some specific squares."""
+    return board
+
 
 if  __name__ == "__main__":
     # print the board from whites perspective from a FEN string
