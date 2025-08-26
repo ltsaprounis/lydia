@@ -1,5 +1,6 @@
 """Python chess cli"""
 import argparse
+from typing import Optional
 
 from lydia.constants import *
 
@@ -179,7 +180,12 @@ def get_square_index(row: int, col: int) -> int:
 def color_squares(
     board: str,
     squares: list[tuple[int, int]],
-    colors: tuple[str, str]=("\x1b[38;5;0m\x1b[48;5;209m", "\x1b[38;5;0m\x1b[48;5;160m") 
+    colors: tuple[str, str]=("\x1b[38;5;0m\x1b[48;5;209m", "\x1b[38;5;0m\x1b[48;5;160m"),
+    focus_square: Optional[tuple[int, int]] = None,
+    focus_square_colors: tuple[str, str] = (
+        "\x1b[38;5;0m\x1b[48;5;123m",
+        "\x1b[38;5;0m\x1b[48;5;26m"
+    )
 ) -> str:
     """Formats the board and colors some specific squares."""
     board = board.replace("#", "")
@@ -201,12 +207,16 @@ def color_squares(
             # if the row is even and the col is odd then the square is white
             if (row - 1, col - 1) in squares:
                 new_s = f"{colors[0]} {s} \x1b[0m"
+            elif (row - 1, col - 1) == focus_square:
+                new_s = f"{focus_square_colors[0]} {s} \x1b[0m"
             else:
                 new_s = f"\x1b[38;5;0m\x1b[48;5;230m {s} \x1b[0m"
         elif (row + col) % 2 == 0:
             # if the row is even and the col is even then the square is black
             if (row - 1, col - 1) in squares:
                 new_s = f"{colors[1]} {s} \x1b[0m"
+            elif (row - 1, col - 1) == focus_square:
+                new_s = f"{focus_square_colors[1]} {s} \x1b[0m"
             else:
                 new_s = f"\x1b[38;5;0m\x1b[48;5;41m {s} \x1b[0m"
 
@@ -227,13 +237,13 @@ def get_square_index(row: int, col: int) -> int:
     Examples:
     >>> from lydia.constants import STARTING_BOARD
     >>> STARTING_BOARD[get_square_index(0, 0)]
-    'r'
-    >>> STARTING_BOARD[get_square_index(7, 7)]
     'R'
+    >>> STARTING_BOARD[get_square_index(7, 7)]
+    'r'
     >>> STARTING_BOARD[get_square_index(0, 3)]
-    'q'
-    >>> STARTING_BOARD[get_square_index(7, 3)]
     'Q'
+    >>> STARTING_BOARD[get_square_index(7, 3)]
+    'q'
 
     Parameters
     ----------
@@ -245,7 +255,7 @@ def get_square_index(row: int, col: int) -> int:
     int
     """
     # 19 elements in the top blank rows and one blank element in the first valid row.
-    pos = 20 + row * 10 + col + 1
+    pos = 90 - row * 10 + col + 1
     return pos
 
 
@@ -254,7 +264,7 @@ def get_square_coordinates(idx) -> tuple[int, int]:
 
     Note: this should be the inverse of the get_square_index function above
     """
-    return int(idx / 10) - 2, idx % 10 - 1
+    return 9 - int(idx / 10), idx % 10 - 1
 
 
 def get_legal_squares(piece_pos: int, board: str) -> list[int]:
@@ -288,14 +298,22 @@ if  __name__ == "__main__":
     parser.add_argument("--fen", type=str)
     args = parser.parse_args()
     fen = args.fen
+    
+    board = fen_to_board(fen)
 
-    print(format_board(fen_to_board(fen)))
+    print(format_board(board))
 
-    for row, col in [(5, 5), (7, 1)]:
+    # show the possible moves for all knights in the game
+    focus_squares = [
+        get_square_coordinates(i) for i, s in enumerate(board) if s.upper() == "N"
+    ]
+    for row, col in focus_squares:
         legal_squares = [
             get_square_coordinates(i) 
             for i in get_legal_squares(get_square_index(row, col), fen_to_board(fen))
         ]
         print(legal_squares)
-        print(color_squares(fen_to_board(fen), squares=legal_squares))
+        print(color_squares(
+            fen_to_board(fen), squares=legal_squares, focus_square=(row, col))
+        )
 
