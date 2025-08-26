@@ -219,6 +219,69 @@ def color_squares(
     return new_board
 
 
+def get_square_index(row: int, col: int) -> int:
+    """Get the position of the square in the 10x12 board representation string.
+
+    Note: the row and column indeces start at 0, hence they go from 0 to 7.
+
+    Examples:
+    >>> from lydia.constants import STARTING_BOARD
+    >>> STARTING_BOARD[get_square_index(0, 0)]
+    'r'
+    >>> STARTING_BOARD[get_square_index(7, 7)]
+    'R'
+    >>> STARTING_BOARD[get_square_index(0, 3)]
+    'q'
+    >>> STARTING_BOARD[get_square_index(7, 3)]
+    'Q'
+
+    Parameters
+    ----------
+    row : int
+    col : int
+
+    Returns
+    -------
+    int
+    """
+    # 19 elements in the top blank rows and one blank element in the first valid row.
+    pos = 20 + row * 10 + col + 1
+    return pos
+
+
+def get_square_coordinates(idx) -> tuple[int, int]:
+    """Get the position of the square in the 10x12 board representation string.
+
+    Note: this should be the inverse of the get_square_index function above
+    """
+    return int(idx / 10) - 2, idx % 10 - 1
+
+
+def get_legal_squares(piece_pos: int, board: str) -> list[int]:
+    """Makes a list of legal squares for the piece in a position."""
+    piece = board[piece_pos]
+    piece_white = piece.isupper()
+    piece_type = piece.upper()
+    # Knights
+    legal_squares = []
+    if piece_type in (".", "#", "\n"):
+        pass
+    elif piece_type in ("N", "K"):
+        for move in PIECE_MOVES[piece_type]:
+            target_square_pos = piece_pos + move
+            target_square_str = board[target_square_pos]
+            # if the target square is empty the piece can go there.
+            if target_square_str == ".":
+                legal_squares.append(target_square_pos)
+            # if the target square is out of bounds the piece can't go
+            elif target_square_str not in ("#", "\n"):
+                pass
+            # if the target square is occupied by an opposite color piece then we can go
+            elif piece_white ^ target_square_str.isupper():
+                legal_squares.append(target_square_pos)
+    return legal_squares
+
+
 if  __name__ == "__main__":
     # print the board from whites perspective from a FEN string
     parser = argparse.ArgumentParser()
@@ -227,5 +290,12 @@ if  __name__ == "__main__":
     fen = args.fen
 
     print(format_board(fen_to_board(fen)))
-    print(color_squares(fen_to_board(fen), squares=[(1, 1), (0, 1), (0, 0), (1, 0)]))
+
+    for row, col in [(5, 5), (7, 1)]:
+        legal_squares = [
+            get_square_coordinates(i) 
+            for i in get_legal_squares(get_square_index(row, col), fen_to_board(fen))
+        ]
+        print(legal_squares)
+        print(color_squares(fen_to_board(fen), squares=legal_squares))
 
