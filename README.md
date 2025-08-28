@@ -4,6 +4,11 @@ A chess engine implemented in python.
 Why call it lydia? Long story, but to make a long story short, it's named after my niece who
 used to play chess.
 
+## Ideas
+- [ ] Keep count of the attacking pieces for each square, including cases where the
+square is occupied by a friendly piece (i.e. that piece is being defended).
+- [ ] Go for pseudolegal move generation.
+
 ## How to play
 The ambition is that the engine will support the
 [UCI standard](https://en.wikipedia.org/wiki/Universal_Chess_Interface).
@@ -20,6 +25,16 @@ string for the board representation.
  * similar to [FEN](https://en.wikipedia.org/wiki/Forsyth%E2%80%93Edwards_Notation)
  notation lower case `p, r, n, b, k, q` represent black's pieces and upper case
  `P, R, N, B, K, Q` represent white's pieces.
+
+## Move Generation
+There are 2 high level groups of move generation methods:
+* **legal:** All moves generated are legal (e.g. you don't move a pinned piece) you 
+don't get the king in check etc. This approach generates the minimum number of moves to
+evaluate but it takes more time, since we need to check the validity of a move thoroughly.
+* **pseudolegal:** We generate all possible moves (or a subset) according to the piece 
+available squares and then potentially discard them after at a later search depth.
+
+Check this for more info: https://www.chessprogramming.org/Move_Generation
 
 ## UCI
 The minimum UCI requirements for some popular platforms (mostly SPRT) are:   

@@ -274,9 +274,8 @@ def get_legal_squares(piece_pos: int, board: str) -> list[int]:
     piece_type = piece.upper()
     # Knights
     legal_squares = []
-    if piece_type in (".", "#", "\n"):
-        pass
-    elif piece_type in ("N", "K"):
+    
+    if piece_type in ("N", "K"):
         for move in PIECE_MOVES[piece_type]:
             target_square_pos = piece_pos + move
             target_square_str = board[target_square_pos]
@@ -289,6 +288,36 @@ def get_legal_squares(piece_pos: int, board: str) -> list[int]:
             # if the target square is occupied by an opposite color piece then we can go
             elif piece_white ^ target_square_str.isupper():
                 legal_squares.append(target_square_pos)
+    # sliding pieces
+    elif piece_type in ("R", "B", "Q"):
+        print(f"piece_type {piece_type}")
+        for move in PIECE_MOVES[piece_type]:
+            # check the first move in that direction
+            target_square_pos = piece_pos + move
+            # print(f"target_square_pos {target_square_pos} - {get_square_coordinates(target_square_pos)}")
+            target_square_str = board[target_square_pos]
+            # print(f"target_square_str {target_square_str}")
+            takes = (
+                    (target_square_str not in ("#", "\n"))
+                    and
+                    (piece_white ^ target_square_str.isupper())
+                )
+            # print(f"move_valid {move_valid}")
+            while (target_square_str == "."):
+                # if the previous move was valid, add it to the list
+                legal_squares.append(target_square_pos)
+                # generate the next move
+                target_square_pos += move
+                target_square_str = board[target_square_pos]
+                # todo: this is wrong, if takes, I need to stop
+                takes = (
+                    (target_square_str not in ("#", "\n"))
+                    and
+                    (piece_white ^ target_square_str.isupper())
+                )
+            if takes:
+                legal_squares.append(target_square_pos)
+
     return legal_squares
 
 
@@ -305,7 +334,7 @@ if  __name__ == "__main__":
 
     # show the possible moves for all knights in the game
     focus_squares = [
-        get_square_coordinates(i) for i, s in enumerate(board) if s.upper() == "N"
+        get_square_coordinates(i) for i, s in enumerate(board) if s.upper() in ("R", "N", "B", "Q", "K")
     ]
     for row, col in focus_squares:
         legal_squares = [
