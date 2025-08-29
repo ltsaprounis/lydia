@@ -13,9 +13,16 @@ dev = [
     "ruff"
 ]
 
+[build-system]
+requires = ["setuptools>=42"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["lydia"]
+
 [tool.pytest.ini_options]
 addopts = "--doctest-modules --doctest-continue-on-failure"
-log_cli = "True"
+log_cli = true
 
 [tool.ruff]
 # Exclude a variety of commonly ignored directories.

@@ -288,6 +288,13 @@ def get_legal_squares(piece_pos: int, board: str) -> list[int]:
             # if the target square is occupied by an opposite color piece then we can go
             elif piece_white ^ target_square_str.isupper():
                 legal_squares.append(target_square_pos)
+    elif piece_type == "P":
+        # 2 moves if you're white and you're on 2* or black and you're on 7*
+        # takes if enemy piece is on the direct diagonals
+        # takes if en-passant square is on the direct diaganals
+        # promotions
+        pass
+
     # sliding pieces
     elif piece_type in ("R", "B", "Q"):
         print(f"piece_type {piece_type}")
