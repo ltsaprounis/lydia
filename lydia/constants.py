@@ -60,7 +60,7 @@ char_to_symbol = dict(zip(CHESS_CHARS, CHESS_SYMBOLS))
 # simple move on the board in any direction (idea from sunfish)
 N, E, S, W = -10, 1, 10, -1
 PIECE_MOVES = {
-    "K": (N, E, S, W), # king
+    "K": (N, E, S, W, N+E, S+E, N+W, S+W), # king
     "Q": (N, E, S, W, N+E, S+E, N+W, S+W), # queen
     "R": (N, E, S, W), # rook
     "B": (N+E, S+E, N+W, S+W), # bishop
