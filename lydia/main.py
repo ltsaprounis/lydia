@@ -1,6 +1,7 @@
 """Python chess cli"""
 import argparse
 from typing import Optional
+import fileinput
 from collections import namedtuple
 
 from lydia.constants import *
@@ -9,7 +10,6 @@ from lydia.constants import *
 #TODOs:
 # 1. Show the legal moves in different color for a selected piece.
 # 2. Play a game move to move with a waiting period
-
 
 def fen_to_board(fen: str) -> str:
     """Prints the board from a fen string.
@@ -235,28 +235,55 @@ def get_legal_squares(piece_pos: int, board: str) -> list[int]:
 
 
 if  __name__ == "__main__":
-    # print the board from whites perspective from a FEN string
+    # print the board from whites perspective from a FEN string
     parser = argparse.ArgumentParser()
     parser.add_argument("--fen", type=str)
     args = parser.parse_args()
     fen = args.fen
-    
+
     board = fen_to_board(fen)
 
-    print(format_board(board))
+    # This will "listen" to stdin and will execute commands based on the key words in
+    # the input.
+    for line in fileinput.input("-"):
+        if line.strip() == "exit":
+            break
+        elif line.strip() == "showboard":
+            print(format_board(board), flush=True)
+        elif line.strip().split()[0] == "showmoves":
+            focus_square = line.strip().split()[1]
+            row, col = int(focus_square[1]) - 1, ord(focus_square[0]) - 97
+            move_squares = [
+                get_square_coordinates(i)
+                for i in get_legal_squares(
+                    get_square_index(row=row, col=col),
+                    board=board
+                )
+            ]
+            print(
+                format_board(
+                    board=board,
+                    move_squares=move_squares,
+                    focus_square=(row, col)
+                ),
+                flush=True
+            )
+        else:
+            print("ERROR: command not supported")
 
-    # show the possible moves for all knights in the game
-    focus_squares = [
-        get_square_coordinates(i) for i, s in enumerate(board)
-        if s.upper() in ("R", "N", "B", "Q", "K")
-    ]
-    for row, col in focus_squares:
-        legal_squares = [
-            get_square_coordinates(i) 
-            for i in get_legal_squares(get_square_index(row, col), fen_to_board(fen))
-        ]
-        print(legal_squares)
-        print(format_board(
-            fen_to_board(fen), move_squares=legal_squares, focus_square=(row, col))
-        )
+    # print(format_board(board))
 
+    # # show the possible moves for all knights in the game
+    # focus_squares = [
+    #     get_square_coordinates(i) for i, s in enumerate(board)
+    #     if s.upper() in ("R", "N", "B", "Q", "K")
+    # ]
+    # for row, col in focus_squares:
+    #     legal_squares = [
+    #         get_square_coordinates(i) 
+    #         for i in get_legal_squares(get_square_index(row, col), fen_to_board(fen))
+    #     ]
+    #     print(legal_squares)
+    #     print(format_board(
+    #         fen_to_board(fen), move_squares=legal_squares, focus_square=(row, col))
+    #     )
