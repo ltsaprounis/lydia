@@ -1,18 +1,33 @@
 """Python chess cli"""
 import argparse
-from typing import Optional
+from typing import Optional, Iterator
 import fileinput
 from collections import namedtuple
 
 from lydia.constants import *
 
 
-#TODOs:
-# 1. Show the legal moves in different color for a selected piece.
-# 2. Play a game move to move with a waiting period
+# TODO:
+# - Show the legal moves in different color for a selected piece.
+# * Implement make move command
+# * First step move generation for all pieces (first step of pseudolegal).
+# * Add a util function that checks if a square is attacked. This will be used to check
+#   if the king is in check or if the squares the king will go through during castling
+#   are attacked. (rules reminder: the king can't move through check)
+# * Board state (board, moves, half-moves, castling rights)
+# * Board state to FEN
+# * Benchmarking move generation with python-chess.
+# * perft tests
+# * Add a Counter for board postions for repetition rules.
+# * PGN exporting
+# * Random move player
+# * Automated game between 2 random players.
+
+Move = namedtuple("Move", "source target promotion")
+
 
 def fen_to_board(fen: str) -> str:
-    """Prints the board from a fen string.
+    """Converts a fen string to a board.
 
     Examples
     --------
@@ -52,7 +67,7 @@ def fen_to_board(fen: str) -> str:
     board += "#"
     for s in pos:
         if s == "/":
-            board += f"\n#"
+            board += "\n#"
         elif s.isnumeric():
             board += (int(s)) * "."
         elif s in CHESS_CHARS:
@@ -64,7 +79,6 @@ def fen_to_board(fen: str) -> str:
     return board
 
 
-# TODO: consider refactoring this and/or merging it with format_board.
 def format_board(
     board: str,
     move_squares: Optional[list[tuple[int, int]]]=None,
@@ -170,7 +184,7 @@ def get_legal_squares(piece_pos: int, board: str) -> list[int]:
         and
         (piece_white ^ x.isupper())
     )
-    
+
     if piece_type in ("N", "K"):
         for move in PIECE_MOVES[piece_type]:
             target_square_pos = piece_pos + move
@@ -178,7 +192,7 @@ def get_legal_squares(piece_pos: int, board: str) -> list[int]:
             # if the target square is empty the piece can go there.
             if target_square_str == ".":
                 legal_squares.append(target_square_pos)
-            # if the target square is out of bounds the piece can't go
+            # if the target square is out of bounds the piece can't go
             elif target_square_str in ("#", "\n"):
                 pass
             # if the target square is occupied by an opposite color piece then we can go
@@ -205,7 +219,6 @@ def get_legal_squares(piece_pos: int, board: str) -> list[int]:
         captures = (piece_pos + base_move + W, piece_pos + base_move + E)
         for target_square_pos in captures:
             if takes(board[target_square_pos]):
-                raise ValueError("wtf")
                 legal_squares.append(target_square_pos)
         # normal move
         target_square_pos = piece_pos + base_move
@@ -215,7 +228,7 @@ def get_legal_squares(piece_pos: int, board: str) -> list[int]:
         # 1. en-passant 
         # 2. promotion (I'll need to change to the move format.
 
-    # sliding pieces
+    # sliding pieces
     elif piece_type in ("R", "B", "Q"):
         print(f"piece_type {piece_type}")
         for move in PIECE_MOVES[piece_type]:
@@ -234,10 +247,141 @@ def get_legal_squares(piece_pos: int, board: str) -> list[int]:
     return legal_squares
 
 
+# TODO: It's not pretty but it might be better to have a move generator for white and
+# another move generator for black, this will make this function faster each turn.
+# Why? well, less if / elses and operations in general.
+def gen_pseudolegal_moves(piece_pos: int, board: str) -> Iterator[Move]:
+    """Pseudolegal moves python generator."""
+    piece = board[piece_pos]
+    piece_white = piece.isupper()
+    piece_type = piece.upper()
+    takes = lambda x: (
+        (x not in "#.\n")
+        and
+        (piece_white ^ x.isupper())
+    )
+
+    if piece_type in ("N", "K"):
+        for move in PIECE_MOVES[piece_type]:
+            target_square_pos = piece_pos + move
+            target_square_str = board[target_square_pos]
+            # if the target square is empty the piece can go there.
+            if target_square_str == ".":
+                yield Move(piece_pos, target_square_pos, "")
+            # if the target square is out of bounds the piece can't go
+            elif target_square_str in ("#", "\n"):
+                pass
+            # if the target square is occupied by an opposite color piece then we can go
+            elif piece_white ^ target_square_str.isupper():
+                yield Move(piece_pos, target_square_pos, "")
+
+    elif piece_type == "P":
+        # 2 moves if you're white and you're on 1* or black and you're on 7*
+        # takes if enemy piece is on the direct diagonals
+        # takes if en-passant square is on the direct diaganals
+        # promotions
+        row = 9 - int(piece_pos / 10)
+        base_move = N if piece_white else S
+        # 2 square moves
+        if piece_white and (row == 1):
+            target_square_pos = piece_pos + 2 * base_move
+            if board[target_square_pos] == ".":
+                yield Move(piece_pos, target_square_pos, "")
+        elif (not piece_white) and (row == 6):
+            target_square_pos = piece_pos + 2 * base_move
+            if board[target_square_pos] == ".":
+                yield Move(piece_pos, target_square_pos, "")
+        # captures
+        captures = (piece_pos + base_move + W, piece_pos + base_move + E)
+        for target_square_pos in captures:
+            if takes(board[target_square_pos]):
+                yield Move(piece_pos, target_square_pos, "")
+        # normal move
+        target_square_pos = piece_pos + base_move
+        if board[target_square_pos] == ".":
+                yield Move(piece_pos, target_square_pos, "")
+        # TODO:
+        # 1. en-passant 
+        # 2. promotion (I'll need to change to the move format)
+
+    # sliding pieces
+    elif piece_type in ("R", "B", "Q"):
+        print(f"piece_type {piece_type}")
+        for move in PIECE_MOVES[piece_type]:
+            # check the first move in that direction
+            target_square_pos = piece_pos + move
+            target_square_str = board[target_square_pos]
+            while (target_square_str == "."):
+                # if the previous move was valid, add it to the list
+                yield Move(piece_pos, target_square_pos, "")
+                # generate the next move
+                target_square_pos += move
+                target_square_str = board[target_square_pos]
+            if takes(target_square_str):
+                yield Move(piece_pos, target_square_pos, "")
+
+
+# The functions below check if a square is attacked by an piece of a specified color.
+def is_square_attacked_by_black(square_idx, board) -> bool:
+    """Checks if a square is attacked by black"""
+    for piece, moves in PIECE_MOVES.items():
+        # kings and knigts
+        if piece in ("K", "N"):
+            for move in moves:
+                if board[square_idx - move] == piece.lower():
+                    return True
+        # pawns
+        elif piece == "P":
+            base_move = S
+            if board[square_idx - base_move - W] == "p":
+                return True
+            elif board[square_idx - base_move - E] == "p": 
+                return True
+        # sliding pieces (queen, rook, bishop)
+        else:
+            for move in moves:
+                target_square_idx = square_idx - move
+                target_square = board[target_square_idx]
+                while target_square == ".": 
+                    target_square_idx -= move
+                    target_square = board[target_square_idx]
+                if target_square == piece.lower():
+                    return True
+    return False
+
+
+def is_square_attacked_by_white(square_idx, board) -> bool:
+    """Checks if a square is attacked by white"""
+    for piece, moves in PIECE_MOVES.items():
+        # kings and knigts
+        if piece in ("K", "N"):
+            for move in moves:
+                if board[square_idx - move] == piece.upper():
+                    return True
+        # pawns
+        elif piece == "P":
+            base_move = N
+            if board[square_idx - base_move - W] == "P":
+                return True
+            elif board[square_idx - base_move - E] == "P": 
+                return True
+        # sliding pieces (queen, rook, bishop)
+        else:
+            for move in moves:
+                target_square_idx = square_idx - move
+                target_square = board[target_square_idx]
+                while target_square == ".": 
+                    target_square_idx -= move
+                    target_square = board[target_square_idx]
+                if target_square == piece.upper():
+                    return True
+    return False
+
+
 if  __name__ == "__main__":
     # print the board from whites perspective from a FEN string
     parser = argparse.ArgumentParser()
-    parser.add_argument("--fen", type=str)
+    parser.add_argument("--fen", type=str, default=STARTING_FEN, required=False)
     args = parser.parse_args()
     fen = args.fen
 
@@ -248,14 +392,16 @@ if  __name__ == "__main__":
     for line in fileinput.input("-"):
         if line.strip() == "exit":
             break
+
         elif line.strip() == "showboard":
             print(format_board(board), flush=True)
+
         elif line.strip().split()[0] == "showmoves":
             focus_square = line.strip().split()[1]
             row, col = int(focus_square[1]) - 1, ord(focus_square[0]) - 97
             move_squares = [
-                get_square_coordinates(i)
-                for i in get_legal_squares(
+                get_square_coordinates(move.target)
+                for move in gen_pseudolegal_moves(
                     get_square_index(row=row, col=col),
                     board=board
                 )
@@ -268,22 +414,34 @@ if  __name__ == "__main__":
                 ),
                 flush=True
             )
+
+        elif line.strip().split()[0] == "attacked_by_black":
+            focus_square = line.strip().split()[1]
+            row, col = int(focus_square[1]) - 1, ord(focus_square[0]) - 97
+            attacked = is_square_attacked_by_black(
+                square_idx=get_square_index(row, col), board=board
+            )
+            print(
+                format_board(
+                    board=board,
+                    focus_square=(row, col)
+                )
+            )
+            print(f"Square attacked by black: {attacked}")
+
+        elif line.strip().split()[0] == "attacked_by_white":
+            focus_square = line.strip().split()[1]
+            row, col = int(focus_square[1]) - 1, ord(focus_square[0]) - 97
+            attacked = is_square_attacked_by_white(
+                square_idx=get_square_index(row, col), board=board
+            )
+            print(
+                format_board(
+                    board=board,
+                    focus_square=(row, col)
+                )
+            )
+            print(f"Square attacked by black: {attacked}")
         else:
             print("ERROR: command not supported")
 
-    # print(format_board(board))
-
-    # # show the possible moves for all knights in the game
-    # focus_squares = [
-    #     get_square_coordinates(i) for i, s in enumerate(board)
-    #     if s.upper() in ("R", "N", "B", "Q", "K")
-    # ]
-    # for row, col in focus_squares:
-    #     legal_squares = [
-    #         get_square_coordinates(i) 
-    #         for i in get_legal_squares(get_square_index(row, col), fen_to_board(fen))
-    #     ]
-    #     print(legal_squares)
-    #     print(format_board(
-    #         fen_to_board(fen), move_squares=legal_squares, focus_square=(row, col))
-    #     )
