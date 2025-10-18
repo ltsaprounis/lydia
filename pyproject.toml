@@ -1,11 +1,11 @@
 [project]
 name = "lydia"
 version = "0.1.0"
-authors = [{ name = "Leonidas Tsapounis", email = "leonidas.d.tsaprounis@haleon.com" }]
+authors = [{ name = "Leonidas Tsapounis", email = "leonidas.tsap@gmail.com" }]
 description = "Chess engine"
 readme = "README.md"
 requires-python = "~=3.13.0"
-dependencies = [ ]
+dependencies = [ ] # The ambition is to keep this empty until it's time for NNUE
 
 [project.optional-dependencies]
 dev = [
