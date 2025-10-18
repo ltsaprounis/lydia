@@ -26,7 +26,7 @@ CHESS_SYMBOLS = [
     "♘", # knight
     "♙", # pawn 
 
-    # black
+    # black
     "♚", # king
     "♛", # queen
     "♜", # rook
