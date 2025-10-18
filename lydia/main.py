@@ -441,7 +441,7 @@ if  __name__ == "__main__":
                     focus_square=(row, col)
                 )
             )
-            print(f"Square attacked by black: {attacked}")
+            print(f"Square attacked by white: {attacked}")
         else:
             print("ERROR: command not supported")
 
