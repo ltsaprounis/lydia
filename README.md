@@ -9,6 +9,15 @@ used to play chess.
 square is occupied by a friendly piece (i.e. that piece is being defended).
 - [ ] Go for pseudolegal move generation.
 
+## Random Notes and usefuls stuff
+Below are some commands that are useful for testing and debugging.
+
+Starting at the starting position:
+`uv run python lydia/main.py`
+
+Starting with an interesting FEN position:
+`uv run python lydia/main.py --fen "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq -"`
+
 ## How to play
 The ambition is that the engine will support the
 [UCI standard](https://en.wikipedia.org/wiki/Universal_Chess_Interface).
