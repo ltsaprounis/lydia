@@ -8,7 +8,7 @@ from lydia.constants import *
 
 # TODO:
 # - Show the legal moves in different color for a selected piece.
-# - Implement a position object that will keep track of the game state
+# - Implement a position object that will keep track of the game state
 # * Implement make move command (takes a move and a position and returns a new positon).
 # * First step move generation for all pieces (first step of pseudolegal).
 # - Add a util function that checks if a square is attacked. This will be used to check
@@ -42,7 +42,15 @@ class Position(NamedTuple):
 
 def fen_to_position_repr(fen: str) -> Position:
     """Converts a fen string to a Position namedtuple."""
-    pos, player, castling, enpassant, _, _ = fen.split(" ")
+    # some FEN strings are missing the move, half move counts
+    fen_splitted = fen.split(" ")
+    if len(fen_splitted) == 4:
+        pos, player, castling, enpassant, _, _ = fen_splitted
+    elif len(fen_splitted) == 6:
+        pos, player, castling, enpassant, _, _ = fen_splitted
+    else:
+        raise ValueError("FEN string doesn't have the right number of parts")
+
     board = 2 * (9 * "#" + "\n")
     board += "#"
     for s in pos:
