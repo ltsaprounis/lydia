@@ -1,6 +1,6 @@
 """Python chess cli"""
 import argparse
-from typing import Optional, Iterator
+from typing import Optional, Iterator, NamedTuple, Literal
 import fileinput
 from collections import namedtuple
 
@@ -9,9 +9,10 @@ from lydia.constants import *
 
 # TODO:
 # - Show the legal moves in different color for a selected piece.
+# * Implement a position object that will keep track of the game state
 # * Implement make move command
 # * First step move generation for all pieces (first step of pseudolegal).
-# * Add a util function that checks if a square is attacked. This will be used to check
+# - Add a util function that checks if a square is attacked. This will be used to check
 #   if the king is in check or if the squares the king will go through during castling
 #   are attacked. (rules reminder: the king can't move through check)
 # * Board state (board, moves, half-moves, castling rights)
@@ -23,7 +24,58 @@ from lydia.constants import *
 # * Random move player
 # * Automated game between 2 random players.
 
-Move = namedtuple("Move", "source target promotion")
+# Main objects for the game. Might refactor into more OOP later, but considering
+# I want to translate this to C at some point, it might be a good idea to skip OOP 
+# completely.
+# Why namedtuples and not dataclasses or somehting else? 
+# https://stackoverflow.com/questions/51671699/data-classes-vs-typing-namedtuple-primary-use-cases
+class Move(NamedTuple):
+    source: int
+    target: int
+    promotion: Literal["Q", "R", "B", "N"]
+
+
+class Position(NamedTuple):
+    board: str
+    player: Literal["w", "b"]
+    castling_rights: str
+    enpassant_square: int | None
+
+
+def fen_to_position_repr(fen: str) -> Position:
+    """Converts a fen string to a Position namedtuple."""
+    pos, player, castling, enpassant, _, _ = fen.split(" ")
+    board = 2 * (9 * "#" + "\n")
+    board += "#"
+    for s in pos:
+        if s == "/":
+            board += "\n#"
+        elif s.isnumeric():
+            board += (int(s)) * "."
+        elif s in CHESS_CHARS:
+            board += s
+        else:
+            raise ValueError(f"{s} is not a valid character for the position part of FEN")
+    board += 2 * ("\n" + 9 * "#")
+    board += "\n"
+
+    if player not in ("w", "b"):
+        raise ValueError(
+            f"{player} is not a valid character for the player's turn part of FEN"
+        )
+
+    enpassant = None if enpassant == "-" else get_square_index(
+        row=int(enpassant[1]) - 1, col=ord(enpassant[0]) - 97
+    )
+
+    position = Position(
+        board=board,
+        player=player,
+        castling_rights=castling, 
+        enpassant_square=enpassant,
+    )
+
+    return position
 
 
 def fen_to_board(fen: str) -> str:
@@ -62,21 +114,8 @@ def fen_to_board(fen: str) -> str:
     #########
     <BLANKLINE>
     """
-    pos = fen.split()[0]
-    board = 2 * (9 * "#" + "\n")
-    board += "#"
-    for s in pos:
-        if s == "/":
-            board += "\n#"
-        elif s.isnumeric():
-            board += (int(s)) * "."
-        elif s in CHESS_CHARS:
-            board += s
-        else:
-            raise ValueError(f"{s} is not a valid character for the position part of FEN")
-    board += 2 * ("\n" + 9 * "#")
-    board += "\n"
-    return board
+    pos = fen_to_position_repr(fen=fen)
+    return pos.board
 
 
 def format_board(
