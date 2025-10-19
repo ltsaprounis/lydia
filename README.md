@@ -12,11 +12,21 @@ square is occupied by a friendly piece (i.e. that piece is being defended).
 ## Random Notes and usefuls stuff
 Below are some commands that are useful for testing and debugging.
 
-Starting at the starting position:
+Starting at the starting position:  
 `uv run python lydia/main.py`
 
-Starting with an interesting FEN position:
+Starting with an interesting FEN position:  
 `uv run python lydia/main.py --fen "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq -"`
+
+Black en-passant gives a check:  
+`uv run python lydia/main.py --fen "8/8/1k6/2b5/2pP4/8/5K2/8 b - d3 0 1"`
+
+White en-passant to gives a check:  
+`uv run python lydia/main.py --fen "8/5k2/8/2Pp4/2B5/1K6/8/8 w - d6 0 1"`
+
+**Note:** This post in the talks chess forum has some nice FEN postions to test if move
+generation works properly:  
+https://talkchess.com/viewtopic.php?t=47318
 
 ## How to play
 The ambition is that the engine will support the

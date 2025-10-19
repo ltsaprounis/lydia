@@ -2,20 +2,18 @@
 import argparse
 from typing import Optional, Iterator, NamedTuple, Literal
 import fileinput
-from collections import namedtuple
 
 from lydia.constants import *
 
 
 # TODO:
 # - Show the legal moves in different color for a selected piece.
-# * Implement a position object that will keep track of the game state
-# * Implement make move command
+# - Implement a position object that will keep track of the game state
+# * Implement make move command (takes a move and a position and returns a new positon).
 # * First step move generation for all pieces (first step of pseudolegal).
 # - Add a util function that checks if a square is attacked. This will be used to check
 #   if the king is in check or if the squares the king will go through during castling
 #   are attacked. (rules reminder: the king can't move through check)
-# * Board state (board, moves, half-moves, castling rights)
 # * Board state to FEN
 # * Benchmarking move generation with python-chess.
 # * perft tests
@@ -32,7 +30,7 @@ from lydia.constants import *
 class Move(NamedTuple):
     source: int
     target: int
-    promotion: Literal["Q", "R", "B", "N"]
+    promotion: Literal["Q", "R", "B", "N", ""]
 
 
 class Position(NamedTuple):
@@ -289,9 +287,9 @@ def get_legal_squares(piece_pos: int, board: str) -> list[int]:
 # TODO: It's not pretty but it might be better to have a move generator for white and
 # another move generator for black, this will make this function faster each turn.
 # Why? well, less if / elses and operations in general.
-def gen_pseudolegal_moves(piece_pos: int, board: str) -> Iterator[Move]:
+def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
     """Pseudolegal moves python generator."""
-    piece = board[piece_pos]
+    piece = pos.board[piece_pos]
     piece_white = piece.isupper()
     piece_type = piece.upper()
     takes = lambda x: (
@@ -300,10 +298,14 @@ def gen_pseudolegal_moves(piece_pos: int, board: str) -> Iterator[Move]:
         (piece_white ^ x.isupper())
     )
 
+
+    # TODO: Castling
+
+    # Kings and knights
     if piece_type in ("N", "K"):
         for move in PIECE_MOVES[piece_type]:
             target_square_pos = piece_pos + move
-            target_square_str = board[target_square_pos]
+            target_square_str = pos.board[target_square_pos]
             # if the target square is empty the piece can go there.
             if target_square_str == ".":
                 yield Move(piece_pos, target_square_pos, "")
@@ -314,6 +316,7 @@ def gen_pseudolegal_moves(piece_pos: int, board: str) -> Iterator[Move]:
             elif piece_white ^ target_square_str.isupper():
                 yield Move(piece_pos, target_square_pos, "")
 
+    # Pawns
     elif piece_type == "P":
         # 2 moves if you're white and you're on 1* or black and you're on 7*
         # takes if enemy piece is on the direct diagonals
@@ -324,24 +327,33 @@ def gen_pseudolegal_moves(piece_pos: int, board: str) -> Iterator[Move]:
         # 2 square moves
         if piece_white and (row == 1):
             target_square_pos = piece_pos + 2 * base_move
-            if board[target_square_pos] == ".":
+            if pos.board[target_square_pos] == ".":
                 yield Move(piece_pos, target_square_pos, "")
         elif (not piece_white) and (row == 6):
             target_square_pos = piece_pos + 2 * base_move
-            if board[target_square_pos] == ".":
+            if pos.board[target_square_pos] == ".":
                 yield Move(piece_pos, target_square_pos, "")
         # captures
         captures = (piece_pos + base_move + W, piece_pos + base_move + E)
         for target_square_pos in captures:
-            if takes(board[target_square_pos]):
+            if takes(pos.board[target_square_pos]):
                 yield Move(piece_pos, target_square_pos, "")
         # normal move
         target_square_pos = piece_pos + base_move
-        if board[target_square_pos] == ".":
+        if pos.board[target_square_pos] == ".":
                 yield Move(piece_pos, target_square_pos, "")
-        # TODO:
-        # 1. en-passant 
-        # 2. promotion (I'll need to change to the move format)
+        # enpassant
+        if pos.enpassant_square and pos.enpassant_square in captures:
+            yield Move(piece_pos, pos.enpassant_square, "")
+        # promotion
+        if piece_white:
+            if row == 6:
+                for promo in ("Q", "R", "N", "B"):
+                    yield Move(piece_pos, piece_pos + base_move, promo)
+        else:
+            if row == 1:
+                for promo in ("Q", "R", "N", "B"):
+                    yield Move(piece_pos, piece_pos + base_move, promo)
 
     # sliding pieces
     elif piece_type in ("R", "B", "Q"):
@@ -424,7 +436,8 @@ if  __name__ == "__main__":
     args = parser.parse_args()
     fen = args.fen
 
-    board = fen_to_board(fen)
+    pos = fen_to_position_repr(fen)
+    board = pos.board
 
     # This will "listen" to stdin and will execute commands based on the key words in
     # the input.
@@ -442,7 +455,7 @@ if  __name__ == "__main__":
                 get_square_coordinates(move.target)
                 for move in gen_pseudolegal_moves(
                     get_square_index(row=row, col=col),
-                    board=board
+                    pos=pos
                 )
             ]
             print(
