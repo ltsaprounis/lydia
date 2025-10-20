@@ -4,6 +4,9 @@ from lydia.main import (
     get_square_index, get_square_coordinates, Position, fen_to_position_repr
 )
 
+# TODO: Add tests for all move generation edge cases (en-passant, castling, promotions
+# etc.)
+
 def test_square_index_coordinates_inverse() -> None:
     """Tests that get_square_index and get square_coordinates are inverses"""
     for i in [20, 25, 77, 80, 109]:
