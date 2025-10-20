@@ -218,80 +218,6 @@ def get_square_coordinates(idx) -> tuple[int, int]:
     return 9 - int(idx / 10), idx % 10 - 1
 
 
-def get_legal_squares(piece_pos: int, board: str) -> list[int]:
-    """Makes a list of legal squares for the piece in a position."""
-    piece = board[piece_pos]
-    piece_white = piece.isupper()
-    piece_type = piece.upper()
-    legal_squares = []
-    takes = lambda x: (
-        (x not in "#.\n")
-        and
-        (piece_white ^ x.isupper())
-    )
-
-    if piece_type in ("N", "K"):
-        for move in PIECE_MOVES[piece_type]:
-            target_square_pos = piece_pos + move
-            target_square_str = board[target_square_pos]
-            # if the target square is empty the piece can go there.
-            if target_square_str == ".":
-                legal_squares.append(target_square_pos)
-            # if the target square is out of bounds the piece can't go
-            elif target_square_str in ("#", "\n"):
-                pass
-            # if the target square is occupied by an opposite color piece then we can go
-            elif piece_white ^ target_square_str.isupper():
-                legal_squares.append(target_square_pos)
-
-    elif piece_type == "P":
-        # 2 moves if you're white and you're on 1* or black and you're on 7*
-        # takes if enemy piece is on the direct diagonals
-        # takes if en-passant square is on the direct diaganals
-        # promotions
-        row = 9 - int(piece_pos / 10)
-        base_move = N if piece_white else S
-        # 2 square moves
-        if piece_white and (row == 1):
-            target_square_pos = piece_pos + 2 * base_move
-            if board[target_square_pos] == ".":
-                legal_squares.append(target_square_pos)
-        elif (not piece_white) and (row == 6):
-            target_square_pos = piece_pos + 2 * base_move
-            if board[target_square_pos] == ".":
-                legal_squares.append(target_square_pos)
-        # captures
-        captures = (piece_pos + base_move + W, piece_pos + base_move + E)
-        for target_square_pos in captures:
-            if takes(board[target_square_pos]):
-                legal_squares.append(target_square_pos)
-        # normal move
-        target_square_pos = piece_pos + base_move
-        if board[target_square_pos] == ".":
-            legal_squares.append(target_square_pos)
-        # TODO:
-        # 1. en-passant 
-        # 2. promotion (I'll need to change to the move format.
-
-    # sliding pieces
-    elif piece_type in ("R", "B", "Q"):
-        print(f"piece_type {piece_type}")
-        for move in PIECE_MOVES[piece_type]:
-            # check the first move in that direction
-            target_square_pos = piece_pos + move
-            target_square_str = board[target_square_pos]
-            while (target_square_str == "."):
-                # if the previous move was valid, add it to the list
-                legal_squares.append(target_square_pos)
-                # generate the next move
-                target_square_pos += move
-                target_square_str = board[target_square_pos]
-            if takes(target_square_str):
-                legal_squares.append(target_square_pos)
-
-    return legal_squares
-
-
 # TODO: It's not pretty but it might be better to have a move generator for white and
 # another move generator for black, this will make this function faster each turn.
 # Why? well, less if / elses and operations in general.
@@ -306,8 +232,79 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
         (piece_white ^ x.isupper())
     )
 
-
     # TODO: Castling
+    # The castling move is represented as the king moving 2 squares towards the 
+    # direction of the castling rook.
+    if piece_white:
+        if "K" in pos.castling_rights:
+            # if either the king, the rook or the square the king needs to pass through
+            # attacked squares, castling is not possible.
+
+            # If castling is available we know where the king and rook will be.
+            # For the first few developments it's good to have an assert here to 
+            # make sure that everything works fine.
+
+            # TODO: Remove assert later.
+            assert pos.board[95] == "K" and pos.board[98] == "R", "Kingside castling issue"
+
+            # if the squares betwen the rook and the king are empty.
+            if (pos.board[96] == pos.board[97] == "."):
+                # if the the rook the king and the square the king will go through
+                # are not attacked.
+                attacked = False
+                for i in [95, 96, 97, 98]:
+                    if is_square_attacked_by_black(i, pos.board):
+                        attacked = True
+                        break
+                if not attacked:
+                    yield Move(95, 97, "")
+
+        elif "Q" in pos.castling_rights:
+            # TODO: Remove assert later.
+            assert pos.board[95] == "K" and pos.board[91] == "R", "Queenside castling issue"
+            # if the squares betwen the rook and the king are empty.
+            if (pos.board[92] == pos.board[93] == pos.board[94] == "."):
+                # if the the rook the king and the square the king will go through
+                # are not attacked.
+                attacked = False
+                for i in [91, 93, 94, 95]:
+                    if is_square_attacked_by_black(i, pos.board):
+                        attacked = True
+                        break
+                if not attacked:
+                    yield Move(95, 93, "")
+    else:
+        if "k" in pos.castling_rights:
+            # TODO: Remove assert later.
+            assert pos.board[25] == "k" and pos.board[28] == "r", "Kingside castling issue"
+
+            # if the squares betwen the rook and the king are empty.
+            if (pos.board[26] == pos.board[27] == "."):
+                # if the the rook the king and the square the king will go through
+                # are not attacked.
+                attacked = False
+                for i in [25, 26, 27, 28]:
+                    if is_square_attacked_by_white(i, pos.board):
+                        attacked = True
+                        break
+                if not attacked:
+                    yield Move(25, 27, "")
+
+        elif "q" in pos.castling_rights:
+            # TODO: Remove assert later.
+            assert pos.board[25] == "k" and pos.board[21] == "r", "Queenside castling issue"
+            # if the squares betwen the rook and the king are empty.
+            if (pos.board[22] == pos.board[23] == pos.board[24] == "."):
+                # if the the rook the king and the square the king will go through
+                # are not attacked.
+                attacked = False
+                for i in [21, 23, 24, 25]:
+                    if is_square_attacked_by_white(i, pos.board):
+                        attacked = True
+                        break
+                if not attacked:
+                    yield Move(25, 23, "")
+
 
     # Kings and knights
     if piece_type in ("N", "K"):
@@ -474,6 +471,12 @@ if  __name__ == "__main__":
                 ),
                 flush=True
             )
+
+        elif line.strip().split()[0] == "set_position":
+            fen = " ".join(line.strip().split()[1:])
+            pos = fen_to_position_repr(fen)
+            board = pos.board
+            print(format_board(board), flush=True)
 
         elif line.strip().split()[0] == "attacked_by_black":
             focus_square = line.strip().split()[1]
