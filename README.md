@@ -8,6 +8,7 @@ used to play chess.
 - [ ] Keep count of the attacking pieces for each square, including cases where the
 square is occupied by a friendly piece (i.e. that piece is being defended).
 - [ ] Go for pseudolegal move generation.
+- [ ] use git-worktrees to do SPRT tests based on different tags / commits etc.
 
 ## Random Notes and usefuls stuff
 Below are some commands that are useful for testing and debugging.

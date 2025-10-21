@@ -10,7 +10,7 @@ from lydia.constants import *
 # - Show the legal moves in different color for a selected piece.
 # - Implement a position object that will keep track of the game state
 # * Implement make move command (takes a move and a position and returns a new positon).
-# * First step move generation for all pieces (first step of pseudolegal).
+# - First step move generation for all pieces (first step of pseudolegal).
 # - Add a util function that checks if a square is attacked. This will be used to check
 #   if the king is in check or if the squares the king will go through during castling
 #   are attacked. (rules reminder: the king can't move through check)
@@ -33,6 +33,7 @@ class Move(NamedTuple):
     promotion: Literal["Q", "R", "B", "N", ""]
 
 
+# Each position should probably have a value too, this will make the search easier.
 class Position(NamedTuple):
     board: str
     player: Literal["w", "b"]
