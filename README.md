@@ -29,6 +29,9 @@ White en-passant to gives a check:
 generation works properly:  
 https://talkchess.com/viewtopic.php?t=47318
 
+`timeit.timeit` from the python standard library is very useful for checking small
+the time it takes for small isolated functions.
+
 ## How to play
 The ambition is that the engine will support the
 [UCI standard](https://en.wikipedia.org/wiki/Universal_Chess_Interface).

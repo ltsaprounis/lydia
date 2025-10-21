@@ -233,7 +233,6 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
         (piece_white ^ x.isupper())
     )
 
-    # TODO: Castling
     # The castling move is represented as the king moving 2 squares towards the 
     # direction of the castling rook.
     if piece_white:
