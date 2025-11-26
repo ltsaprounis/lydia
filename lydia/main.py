@@ -1,6 +1,6 @@
 """Python chess cli"""
 import argparse
-from typing import Optional, Iterator, NamedTuple, Literal
+from typing import Optional, Iterator, NamedTuple, Literal, Callable
 import fileinput
 
 from lydia.constants import *
@@ -14,6 +14,14 @@ from lydia.constants import *
 # - Add a util function that checks if a square is attacked. This will be used to check
 #   if the king is in check or if the squares the king will go through during castling
 #   are attacked. (rules reminder: the king can't move through check)
+# * Might be a good idea to keep track where each king is in a position and update 
+#   it only when the king moves (or castles). This way we can very quickly check for 
+#   checks after each move (for the pseudolegal move generation checks).
+# * Looks like it's a good idea to have separate make_move and move_genaration moves for 
+#   black and white, a good approach that leads to less code overall but separate,
+#   functions and the associated performance gains, might be to use partial functions.
+#   It will be complicated however to manage the square coordinates etc. for both colors
+#   with partial functions. TBC if we do this.
 # * Board state to FEN
 # * Benchmarking move generation with python-chess.
 # * perft tests
@@ -33,7 +41,7 @@ class Move(NamedTuple):
     promotion: Literal["Q", "R", "B", "N", ""]
 
 
-# Each position should probably have a value too, this will make the search easier.
+# Each position should probably have a value too, this will make the search easier.
 class Position(NamedTuple):
     board: str
     player: Literal["w", "b"]
@@ -217,6 +225,81 @@ def get_square_coordinates(idx) -> tuple[int, int]:
     Note: this should be the inverse of the get_square_index function above
     """
     return 9 - int(idx / 10), idx % 10 - 1
+
+
+# TODO: add test that makes sure that make_move has no sideffects in parent position.
+def make_move(move: Move, pos: Position) -> Position | None:
+    """Make a move and if it's not leaving the king in check, return a new position."""
+    source, target, promo = move
+    _place_piece: Callable[[str, int, str], str] = lambda board, i, p: board[:i] + p + board[i + 1:]
+
+    new_board = pos.board
+    new_player = "w" if pos.player == "b" else "b"
+    new_castling_rights = pos.castling_rights
+    new_enpassant_square = None
+
+    moving_piece = pos.board[move.source]
+    moving_to = pos.board[target]
+    takes = moving_to != "."
+    moving_piece_type = moving_piece.upper()
+    # TODO: remove assert
+    assert moving_piece not in (".", "#", "\n")
+
+    # make the move and check if it's legal
+    new_board = _place_piece(new_board, source, ".")
+    new_board = _place_piece(new_board, source, moving_piece)
+
+    # if after the basic move is made the king is in check then the move was not legal
+    # in the first place.
+    if pos.player == "w" and is_square_attacked_by_black(new_board.find("K"), new_board):
+        return None
+    elif pos.player == "b" and is_square_attacked_by_white(new_board.find("k"), new_board):
+        return None
+
+    # Castling rights and castling. If the king moves, remove all castling rights for 
+    # that color. If the move is castling, move the rook in the right square.
+    if moving_piece_type == "K":
+        if pos.player == "w":
+            new_castling_rights = new_castling_rights.replace("K", "").replace("Q", "")
+            if target == 97:
+                new_board = _place_piece(new_board, 96, "R")
+                new_board = _place_piece(new_board, 98, ".")
+            elif target == 93:
+                new_board = _place_piece(new_board, 94, "R")
+                new_board = _place_piece(new_board, 91, ".")
+        elif pos.player == "b":
+            new_castling_rights = new_castling_rights.replace("k", "").replace("q", "")
+            if target == 23:
+                new_board = _place_piece(new_board, 24, "R")
+                new_board = _place_piece(new_board, 21, ".")
+            elif target == 27:
+                new_board = _place_piece(new_board, 26, "R")
+                new_board = _place_piece(new_board, 28, ".")
+    # If the rook moves, remove the right side castling rights
+    elif moving_piece_type == "R":
+        if pos.player == "w":
+            if source == 98 and ("K" in new_castling_rights):
+                new_castling_rights = new_castling_rights.replace("K", "")
+            elif source == 91 and ("Q" in new_castling_rights):
+                new_castling_rights = new_castling_rights.replace("Q", "")
+        elif pos.player == "b":
+            if source == 28 and ("k" in new_castling_rights):
+                new_castling_rights = new_castling_rights.replace("k", "")
+            elif source == 21 and ("q" in new_castling_rights):
+                new_castling_rights = new_castling_rights.replace("q", "")
+    # pawn moves, promotions and enpassants 
+    elif moving_piece_type == "P":
+        if promo != "":
+                new_board = _place_piece(new_board, target, promo)
+        # en-passant
+        elif pos.player == "w" and (int(source / 10) == 8 and int(target / 10) == 6):
+            new_enpassant_square = source + N
+        elif pos.player == "b" and (int(source / 10) == 3 and int(target / 10) == 5):
+            new_enpassant_square = source + S
+    # if we take the rook of the opponent we need to remove the castling rights if they
+    # have any.
+
+    return Position(new_board, new_player, new_castling_rights, new_enpassant_square)
 
 
 # TODO: It's not pretty but it might be better to have a move generator for white and
