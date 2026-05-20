@@ -247,7 +247,7 @@ def make_move(move: Move, pos: Position) -> Position | None:
 
     # make the move and check if it's legal
     new_board = _place_piece(new_board, source, ".")
-    new_board = _place_piece(new_board, source, moving_piece)
+    new_board = _place_piece(new_board, target, moving_piece)
 
     # if after the basic move is made the king is in check then the move was not legal
     # in the first place.
@@ -558,9 +558,23 @@ if  __name__ == "__main__":
         elif line.strip().split()[0] == "makemove":
             # Only accept long algebraic notation moves 
             uci_str = line.strip().split()[1]
-            promotion = None if len(uci_str) < 5 else uci_str[4]
-            move = Move(source)
-
+            if not pos:
+                raise ValueError("Position should be set before making a move")
+            promotion = "" if len(uci_str) < 5 else uci_str[4]
+            if promotion not in ("Q", "R", "B", "N", ""):
+                raise ValueError("Invalid promotion character {promotion}")
+            source_str = uci_str[:2]
+            target_str = uci_str[2:]
+            s_row, s_col = int(source_str[1]) - 1, ord(source_str[0]) - 97 
+            t_row, t_col = int(target_str[1]) - 1, ord(target_str[0]) - 97
+            source = get_square_index(row=s_row, col=s_col)
+            target = get_square_index(row=t_row, col=t_col)
+            print(f"makemove: {source_str} -> {target_str} i.e. {source} -> {target}")
+            # TODO: check if the move is legal
+            move = Move(source=source, target=target, promotion=promotion)
+            pos = make_move(move, pos)
+            if pos:
+                print(format_board(board=pos.board), flush=True)
 
         elif line.strip().split()[0] == "set_position":
             fen = " ".join(line.strip().split()[1:])
