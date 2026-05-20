@@ -555,6 +555,13 @@ if  __name__ == "__main__":
                 flush=True
             )
 
+        elif line.strip().split()[0] == "makemove":
+            # Only accept long algebraic notation moves 
+            uci_str = line.strip().split()[1]
+            promotion = None if len(uci_str) < 5 else uci_str[4]
+            move = Move(source)
+
+
         elif line.strip().split()[0] == "set_position":
             fen = " ".join(line.strip().split()[1:])
             pos = fen_to_position_repr(fen)
