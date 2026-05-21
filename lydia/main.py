@@ -55,7 +55,7 @@ def fen_to_position_repr(fen: str) -> Position:
     # some FEN strings are missing the move, half move counts
     fen_splitted = fen.split(" ")
     if len(fen_splitted) == 4:
-        pos, player, castling, enpassant, _, _ = fen_splitted
+        pos, player, castling, enpassant = fen_splitted
     elif len(fen_splitted) == 6:
         pos, player, castling, enpassant, _, _ = fen_splitted
     else:
