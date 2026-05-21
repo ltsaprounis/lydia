@@ -17,7 +17,7 @@ Starting at the starting position:
 `uv run python lydia/main.py`
 
 Starting with an interesting FEN position:  
-`uv run python lydia/main.py --fen "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq -"`
+`uv run python lydia/main.py --fen "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1`
 
 Black en-passant gives a check:  
 `uv run python lydia/main.py --fen "8/8/1k6/2b5/2pP4/8/5K2/8 b - d3 0 1"`
