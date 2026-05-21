@@ -9,7 +9,7 @@ from lydia.constants import *
 # TODO:
 # - Show the legal moves in different color for a selected piece.
 # - Implement a position object that will keep track of the game state
-# * Implement make move command (takes a move and a position and returns a new positon).
+# - Implement make move command (takes a move and a position and returns a new positon).
 # - First step move generation for all pieces (first step of pseudolegal).
 # - Add a util function that checks if a square is attacked. This will be used to check
 #   if the king is in check or if the squares the king will go through during castling
@@ -22,6 +22,7 @@ from lydia.constants import *
 #   functions and the associated performance gains, might be to use partial functions.
 #   It will be complicated however to manage the square coordinates etc. for both colors
 #   with partial functions. TBC if we do this.
+# * Do proper logging
 # * Board state to FEN
 # * Benchmarking move generation with python-chess.
 # * perft tests
