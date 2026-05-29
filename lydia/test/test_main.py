@@ -1,11 +1,17 @@
 """Tests for main functions."""
+
 import pytest
+
 from lydia.main import (
-    get_square_index, get_square_coordinates, Position, fen_to_position_repr
+    Position,
+    fen_to_position_repr,
+    get_square_coordinates,
+    get_square_index,
 )
 
 # TODO: Add tests for all move generation edge cases (en-passant, castling, promotions
-# etc.)
+# etc.)
+
 
 def test_square_index_coordinates_inverse() -> None:
     """Tests that get_square_index and get square_coordinates are inverses"""
@@ -20,7 +26,7 @@ def test_square_index_coordinates_inverse() -> None:
         (
             "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
             Position(
-                board= (
+                board=(
                     "#########\n"
                     "#########\n"
                     "#rnbqkbnr\n"
@@ -37,12 +43,12 @@ def test_square_index_coordinates_inverse() -> None:
                 player="w",
                 castling_rights="KQkq",
                 enpassant_square=None,
-            )
+            ),
         ),
         (
             "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq c6 0 2",
             Position(
-                board= (
+                board=(
                     "#########\n"
                     "#########\n"
                     "#rnbqkbnr\n"
@@ -59,12 +65,11 @@ def test_square_index_coordinates_inverse() -> None:
                 player="w",
                 castling_rights="KQkq",
                 enpassant_square=43,
-            )
-        )
-    ]
+            ),
+        ),
+    ],
 )
 def test_fen_to_position_repr(fen, pos):
     """Tests that a FEN string is converted to a Position object correctly."""
     assert pos == fen_to_position_repr(fen=fen)
     return None
-

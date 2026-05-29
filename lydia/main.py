@@ -1,10 +1,10 @@
 """Python chess cli"""
+
 import argparse
-from typing import Optional, Iterator, NamedTuple, Literal, Callable
 import fileinput
+from typing import Callable, Iterator, Literal, NamedTuple, Optional
 
 from lydia.constants import *
-
 
 # TODO:
 # - Show the legal moves in different color for a selected piece.
@@ -14,10 +14,10 @@ from lydia.constants import *
 # - Add a util function that checks if a square is attacked. This will be used to check
 #   if the king is in check or if the squares the king will go through during castling
 #   are attacked. (rules reminder: the king can't move through check)
-# * Might be a good idea to keep track where each king is in a position and update 
-#   it only when the king moves (or castles). This way we can very quickly check for 
+# * Might be a good idea to keep track where each king is in a position and update
+#   it only when the king moves (or castles). This way we can very quickly check for
 #   checks after each move (for the pseudolegal move generation checks).
-# * Looks like it's a good idea to have separate make_move and move_genaration moves for 
+# * Looks like it's a good idea to have separate make_move and move_genaration moves for
 #   black and white, a good approach that leads to less code overall but separate,
 #   functions and the associated performance gains, might be to use partial functions.
 #   It will be complicated however to manage the square coordinates etc. for both colors
@@ -30,11 +30,13 @@ from lydia.constants import *
 # * PGN exporting
 # * Random move player
 # * Automated game between 2 random players.
+# * consider switching \n to # in order to make some checks faster.
+
 
 # Main objects for the game. Might refactor into more OOP later, but considering
-# I want to translate this to C at some point, it might be a good idea to skip OOP 
+# I want to translate this to C at some point, it might be a good idea to skip OOP
 # completely.
-# Why namedtuples and not dataclasses or somehting else? 
+# Why namedtuples and not dataclasses or somehting else?
 # https://stackoverflow.com/questions/51671699/data-classes-vs-typing-namedtuple-primary-use-cases
 class Move(NamedTuple):
     source: int
@@ -71,7 +73,9 @@ def fen_to_position_repr(fen: str) -> Position:
         elif s in CHESS_CHARS:
             board += s
         else:
-            raise ValueError(f"{s} is not a valid character for the position part of FEN")
+            raise ValueError(
+                f"{s} is not a valid character for the position part of FEN"
+            )
     board += 2 * ("\n" + 9 * "#")
     board += "\n"
 
@@ -80,14 +84,16 @@ def fen_to_position_repr(fen: str) -> Position:
             f"{player} is not a valid character for the player's turn part of FEN"
         )
 
-    enpassant = None if enpassant == "-" else get_square_index(
-        row=int(enpassant[1]) - 1, col=ord(enpassant[0]) - 97
+    enpassant = (
+        None
+        if enpassant == "-"
+        else get_square_index(row=int(enpassant[1]) - 1, col=ord(enpassant[0]) - 97)
     )
 
     position = Position(
         board=board,
         player=player,
-        castling_rights=castling, 
+        castling_rights=castling,
         enpassant_square=enpassant,
     )
 
@@ -136,15 +142,16 @@ def fen_to_board(fen: str) -> str:
 
 def format_board(
     board: str,
-    move_squares: Optional[list[tuple[int, int]]]=None,
-    move_squares_colors: tuple[str, str]=(
-        "\x1b[38;5;0m\x1b[48;5;209m", "\x1b[38;5;0m\x1b[48;5;160m"
+    move_squares: Optional[list[tuple[int, int]]] = None,
+    move_squares_colors: tuple[str, str] = (
+        "\x1b[38;5;0m\x1b[48;5;209m",
+        "\x1b[38;5;0m\x1b[48;5;160m",
     ),
     focus_square: Optional[tuple[int, int]] = None,
     focus_square_colors: tuple[str, str] = (
         "\x1b[38;5;0m\x1b[48;5;123m",
-        "\x1b[38;5;0m\x1b[48;5;26m"
-    )
+        "\x1b[38;5;0m\x1b[48;5;26m",
+    ),
 ) -> str:
     """Formats the board and colors some specific squares."""
     board = board.replace("#", "")
@@ -165,7 +172,7 @@ def format_board(
             if row != 0:
                 new_s = f"\n{row} "
         elif (row + col) % 2 == 1:
-            # if the row is even and the col is odd then the square is white
+            # if the row is even and the col is odd then the square is white
             if (row - 1, col - 1) in move_squares:
                 new_s = f"{move_squares_colors[0]} {s} \x1b[0m"
             elif (row - 1, col - 1) == focus_square:
@@ -173,7 +180,7 @@ def format_board(
             else:
                 new_s = f"\x1b[38;5;0m\x1b[48;5;230m {s} \x1b[0m"
         elif (row + col) % 2 == 0:
-            # if the row is even and the col is even then the square is black
+            # if the row is even and the col is even then the square is black
             if (row - 1, col - 1) in move_squares:
                 new_s = f"{move_squares_colors[1]} {s} \x1b[0m"
             elif (row - 1, col - 1) == focus_square:
@@ -195,7 +202,8 @@ def get_square_index(row: int, col: int) -> int:
 
     Note: the row and column indeces start at 0, hence they go from 0 to 7.
 
-    Examples:
+    Examples
+    --------
     >>> from lydia.constants import STARTING_BOARD
     >>> STARTING_BOARD[get_square_index(0, 0)]
     'R'
@@ -232,7 +240,9 @@ def get_square_coordinates(idx) -> tuple[int, int]:
 def make_move(move: Move, pos: Position) -> Position | None:
     """Make a move and if it's not leaving the king in check, return a new position."""
     source, target, promo = move
-    _place_piece: Callable[[str, int, str], str] = lambda board, i, p: board[:i] + p + board[i + 1:]
+    _place_piece: Callable[[str, int, str], str] = (
+        lambda board, i, p: board[:i] + p + board[i + 1 :]
+    )
 
     new_board = pos.board
     new_player = "w" if pos.player == "b" else "b"
@@ -252,12 +262,16 @@ def make_move(move: Move, pos: Position) -> Position | None:
 
     # if after the basic move is made the king is in check then the move was not legal
     # in the first place.
-    if pos.player == "w" and is_square_attacked_by_black(new_board.find("K"), new_board):
+    if pos.player == "w" and is_square_attacked_by_black(
+        new_board.find("K"), new_board
+    ):
         return None
-    elif pos.player == "b" and is_square_attacked_by_white(new_board.find("k"), new_board):
+    elif pos.player == "b" and is_square_attacked_by_white(
+        new_board.find("k"), new_board
+    ):
         return None
 
-    # Castling rights and castling. If the king moves, remove all castling rights for 
+    # Castling rights and castling. If the king moves, remove all castling rights for
     # that color. If the move is castling, move the rook in the right square.
     if moving_piece_type == "K":
         if pos.player == "w":
@@ -288,10 +302,10 @@ def make_move(move: Move, pos: Position) -> Position | None:
                 new_castling_rights = new_castling_rights.replace("k", "")
             elif source == 21 and ("q" in new_castling_rights):
                 new_castling_rights = new_castling_rights.replace("q", "")
-    # pawn moves, promotions and enpassants 
+    # pawn moves, promotions and enpassants
     elif moving_piece_type == "P":
         if promo != "":
-                new_board = _place_piece(new_board, target, promo)
+            new_board = _place_piece(new_board, target, promo)
         # en-passant
         elif pos.player == "w" and (int(source / 10) == 8 and int(target / 10) == 6):
             new_enpassant_square = source + N
@@ -311,13 +325,9 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
     piece = pos.board[piece_pos]
     piece_white = piece.isupper()
     piece_type = piece.upper()
-    takes = lambda x: (
-        (x not in "#.\n")
-        and
-        (piece_white ^ x.isupper())
-    )
+    takes = lambda x: ((x not in "#.\n") and (piece_white ^ x.isupper()))
 
-    # The castling move is represented as the king moving 2 squares towards the 
+    # The castling move is represented as the king moving 2 squares towards the
     # direction of the castling rook.
     if piece_white:
         if "K" in pos.castling_rights:
@@ -325,14 +335,16 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
             # attacked squares, castling is not possible.
 
             # If castling is available we know where the king and rook will be.
-            # For the first few developments it's good to have an assert here to 
+            # For the first few developments it's good to have an assert here to
             # make sure that everything works fine.
 
             # TODO: Remove assert later.
-            assert pos.board[95] == "K" and pos.board[98] == "R", "Kingside castling issue"
+            assert pos.board[95] == "K" and pos.board[98] == "R", (
+                "Kingside castling issue"
+            )
 
             # if the squares betwen the rook and the king are empty.
-            if (pos.board[96] == pos.board[97] == "."):
+            if pos.board[96] == pos.board[97] == ".":
                 # if the the rook the king and the square the king will go through
                 # are not attacked.
                 attacked = False
@@ -345,9 +357,11 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
 
         elif "Q" in pos.castling_rights:
             # TODO: Remove assert later.
-            assert pos.board[95] == "K" and pos.board[91] == "R", "Queenside castling issue"
+            assert pos.board[95] == "K" and pos.board[91] == "R", (
+                "Queenside castling issue"
+            )
             # if the squares betwen the rook and the king are empty.
-            if (pos.board[92] == pos.board[93] == pos.board[94] == "."):
+            if pos.board[92] == pos.board[93] == pos.board[94] == ".":
                 # if the the rook the king and the square the king will go through
                 # are not attacked.
                 attacked = False
@@ -360,10 +374,12 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
     else:
         if "k" in pos.castling_rights:
             # TODO: Remove assert later.
-            assert pos.board[25] == "k" and pos.board[28] == "r", "Kingside castling issue"
+            assert pos.board[25] == "k" and pos.board[28] == "r", (
+                "Kingside castling issue"
+            )
 
             # if the squares betwen the rook and the king are empty.
-            if (pos.board[26] == pos.board[27] == "."):
+            if pos.board[26] == pos.board[27] == ".":
                 # if the the rook the king and the square the king will go through
                 # are not attacked.
                 attacked = False
@@ -376,9 +392,11 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
 
         elif "q" in pos.castling_rights:
             # TODO: Remove assert later.
-            assert pos.board[25] == "k" and pos.board[21] == "r", "Queenside castling issue"
+            assert pos.board[25] == "k" and pos.board[21] == "r", (
+                "Queenside castling issue"
+            )
             # if the squares betwen the rook and the king are empty.
-            if (pos.board[22] == pos.board[23] == pos.board[24] == "."):
+            if pos.board[22] == pos.board[23] == pos.board[24] == ".":
                 # if the the rook the king and the square the king will go through
                 # are not attacked.
                 attacked = False
@@ -388,7 +406,6 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
                         break
                 if not attacked:
                     yield Move(25, 23, "")
-
 
     # Kings and knights
     if piece_type in ("N", "K"):
@@ -430,7 +447,7 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
         # normal move
         target_square_pos = piece_pos + base_move
         if pos.board[target_square_pos] == ".":
-                yield Move(piece_pos, target_square_pos, "")
+            yield Move(piece_pos, target_square_pos, "")
         # enpassant
         if pos.enpassant_square and pos.enpassant_square in captures:
             yield Move(piece_pos, pos.enpassant_square, "")
@@ -451,7 +468,7 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
             # check the first move in that direction
             target_square_pos = piece_pos + move
             target_square_str = board[target_square_pos]
-            while (target_square_str == "."):
+            while target_square_str == ".":
                 # if the previous move was valid, add it to the list
                 yield Move(piece_pos, target_square_pos, "")
                 # generate the next move
@@ -475,14 +492,14 @@ def is_square_attacked_by_black(square_idx, board) -> bool:
             base_move = S
             if board[square_idx - base_move - W] == "p":
                 return True
-            elif board[square_idx - base_move - E] == "p": 
+            elif board[square_idx - base_move - E] == "p":
                 return True
         # sliding pieces (queen, rook, bishop)
         else:
             for move in moves:
                 target_square_idx = square_idx - move
                 target_square = board[target_square_idx]
-                while target_square == ".": 
+                while target_square == ".":
                     target_square_idx -= move
                     target_square = board[target_square_idx]
                 if target_square == piece.lower():
@@ -503,14 +520,14 @@ def is_square_attacked_by_white(square_idx, board) -> bool:
             base_move = N
             if board[square_idx - base_move - W] == "P":
                 return True
-            elif board[square_idx - base_move - E] == "P": 
+            elif board[square_idx - base_move - E] == "P":
                 return True
         # sliding pieces (queen, rook, bishop)
         else:
             for move in moves:
                 target_square_idx = square_idx - move
                 target_square = board[target_square_idx]
-                while target_square == ".": 
+                while target_square == ".":
                     target_square_idx -= move
                     target_square = board[target_square_idx]
                 if target_square == piece.upper():
@@ -518,7 +535,7 @@ def is_square_attacked_by_white(square_idx, board) -> bool:
     return False
 
 
-if  __name__ == "__main__":
+if __name__ == "__main__":
     # print the board from whites perspective from a FEN string
     parser = argparse.ArgumentParser()
     parser.add_argument("--fen", type=str, default=STARTING_FEN, required=False)
@@ -543,21 +560,18 @@ if  __name__ == "__main__":
             move_squares = [
                 get_square_coordinates(move.target)
                 for move in gen_pseudolegal_moves(
-                    get_square_index(row=row, col=col),
-                    pos=pos
+                    get_square_index(row=row, col=col), pos=pos
                 )
             ]
             print(
                 format_board(
-                    board=board,
-                    move_squares=move_squares,
-                    focus_square=(row, col)
+                    board=board, move_squares=move_squares, focus_square=(row, col)
                 ),
-                flush=True
+                flush=True,
             )
 
         elif line.strip().split()[0] == "makemove":
-            # Only accept long algebraic notation moves 
+            # Only accept long algebraic notation moves
             uci_str = line.strip().split()[1]
             if not pos:
                 raise ValueError("Position should be set before making a move")
@@ -566,7 +580,7 @@ if  __name__ == "__main__":
                 raise ValueError("Invalid promotion character {promotion}")
             source_str = uci_str[:2]
             target_str = uci_str[2:]
-            s_row, s_col = int(source_str[1]) - 1, ord(source_str[0]) - 97 
+            s_row, s_col = int(source_str[1]) - 1, ord(source_str[0]) - 97
             t_row, t_col = int(target_str[1]) - 1, ord(target_str[0]) - 97
             source = get_square_index(row=s_row, col=s_col)
             target = get_square_index(row=t_row, col=t_col)
@@ -589,12 +603,7 @@ if  __name__ == "__main__":
             attacked = is_square_attacked_by_black(
                 square_idx=get_square_index(row, col), board=board
             )
-            print(
-                format_board(
-                    board=board,
-                    focus_square=(row, col)
-                )
-            )
+            print(format_board(board=board, focus_square=(row, col)))
             print(f"Square attacked by black: {attacked}")
 
         elif line.strip().split()[0] == "attacked_by_white":
@@ -603,13 +612,7 @@ if  __name__ == "__main__":
             attacked = is_square_attacked_by_white(
                 square_idx=get_square_index(row, col), board=board
             )
-            print(
-                format_board(
-                    board=board,
-                    focus_square=(row, col)
-                )
-            )
+            print(format_board(board=board, focus_square=(row, col)))
             print(f"Square attacked by white: {attacked}")
         else:
             print("ERROR: command not supported")
-
