@@ -39,6 +39,15 @@ from lydia.constants import *
 # Why namedtuples and not dataclasses or somehting else?
 # https://stackoverflow.com/questions/51671699/data-classes-vs-typing-namedtuple-primary-use-cases
 class Move(NamedTuple):
+    """Move - NamedTuple
+
+    Attributes
+    ----------
+    source : source square index (int)
+    target : target square index (int)
+    promotion : what piece to promote to (Literal["Q", "R", "B", "N", ""])
+
+    """
     source: int
     target: int
     promotion: Literal["Q", "R", "B", "N", ""]
@@ -46,6 +55,16 @@ class Move(NamedTuple):
 
 # Each position should probably have a value too, this will make the search easier.
 class Position(NamedTuple):
+    """Board position - Named Tuple
+
+    Attributes
+    ----------
+    board : the board representation (str)
+    player : whose player turn it is (Literal["w", "b"])
+    castling_rights : FEN string of castling rights (str)
+    enpassant_square : index of the enpasant square (int | None)
+
+    """
     board: str
     player: Literal["w", "b"]
     castling_rights: str
@@ -463,7 +482,6 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
 
     # sliding pieces
     elif piece_type in ("R", "B", "Q"):
-        print(f"piece_type {piece_type}")
         for move in PIECE_MOVES[piece_type]:
             # check the first move in that direction
             target_square_pos = piece_pos + move
@@ -477,6 +495,33 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
             if takes(target_square_str):
                 yield Move(piece_pos, target_square_pos, "")
 
+
+def gen_legal_moves(pos: Position) -> Iterator[Move]:
+    """Generates legal moves.
+
+    Parameters
+    ----------
+    pos : Position
+
+    Returns
+    -------
+    list[Move]
+
+    """
+    for i, p in enumerate(pos.board):
+        if p  not in (".", "#", "\n"):
+            if p.isupper() and pos.player == "w":
+                king_pos = pos.board.find("K")
+                for move in gen_pseudolegal_moves(i, pos):
+                    new_pos = make_move(move, pos)
+                    if new_pos and not is_square_attacked_by_black(king_pos, new_pos.board):
+                        yield move
+            elif p.islower() and pos.player == "b":
+                king_pos = pos.board.find("k")
+                for move in gen_pseudolegal_moves(i, pos):
+                    new_pos = make_move(move, pos)
+                    if new_pos and not is_square_attacked_by_white(king_pos, new_pos.board):
+                        yield move
 
 # The functions below check if a square is attacked by an piece of a specified color.
 def is_square_attacked_by_black(square_idx, board) -> bool:
@@ -554,7 +599,7 @@ if __name__ == "__main__":
         elif line.strip() == "showboard":
             print(format_board(board), flush=True)
 
-        elif line.strip().split()[0] == "showmoves":
+        elif line.strip().split()[0] == "showpiecemoves":
             focus_square = line.strip().split()[1]
             row, col = int(focus_square[1]) - 1, ord(focus_square[0]) - 97
             move_squares = [
@@ -587,9 +632,22 @@ if __name__ == "__main__":
             print(f"makemove: {source_str} -> {target_str} i.e. {source} -> {target}")
             # TODO: check if the move is legal
             move = Move(source=source, target=target, promotion=promotion)
-            pos = make_move(move, pos)
-            if pos:
+            new_pos = make_move(move, pos)
+            if new_pos:
+                pos = new_pos
                 print(format_board(board=pos.board), flush=True)
+            else:
+                print("The move was invalid, try again, position has not changed")
+
+        elif line.strip().split()[0] == "showlegalmoves":
+            legal_moves = list(gen_legal_moves(pos=pos))
+            print(f"There are {len(legal_moves)} possible moves at this position.\n")
+            for move in legal_moves:
+                _pos = make_move(move, pos)
+                if _pos:
+                    print(format_board(board=_pos.board), flush=True)
+                else:
+                    print("Something seriously wrong happened here")
 
         elif line.strip().split()[0] == "set_position":
             fen = " ".join(line.strip().split()[1:])
