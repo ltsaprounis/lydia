@@ -19,6 +19,6 @@ Namely, blocking with the bishop and blocking with the queen.
 
 The interesting issue is that if we start at the same eventual position with a FEN then
 all legal moves are shown:
-1. uv run python lydia/main.py --fen "rnbqkbnr/ppp1pppp/3p4/1B6/4P3/8/PPPP1PPP/RNBQK1NR b KQkq - 0 1"
+1. `uv run python lydia/main.py --fen "rnbqkbnr/ppp1pppp/3p4/1B6/4P3/8/PPPP1PPP/RNBQK1NR b KQkq - 0 1"`
 2. `showlegalmoves`
 
