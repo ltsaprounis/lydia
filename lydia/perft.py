@@ -1,0 +1,57 @@
+"""Utils for the chess engine."""
+
+import argparse
+from time import perf_counter_ns
+import logging
+
+from lydia.constants import STARTING_FEN
+from lydia.main import (
+    Position, Move, fen_to_position_repr, make_move, gen_legal_moves,
+)
+
+
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
+
+# TODO: Perft test, simple recursion on the move generation. See:
+# https://www.chessprogramming.org/Perft
+
+def perft(pos: Position, depth: int) -> int:
+    n_moves = 0
+    if depth == 0:
+        # If you reach depth zero you simply count the move you're at, it's the end of
+        # the recursion.
+        return 1
+    moves = list(gen_legal_moves(pos=pos))
+    for move in moves:
+        _pos = make_move(move=move, pos=pos)
+        n_moves += perft(pos, depth-1)
+    return n_moves
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser("Perft test runner")
+    parser.add_argument(
+        "--fen",
+        type=str,
+        required=False,
+        default=STARTING_FEN,
+        help="FEN for starting position. If not specified, initial position is used."
+    )
+    parser.add_argument(
+        "--depth",
+        type=int,
+        required=False,
+        default=5,
+        help="depth for Perft test, if not specified, 5 is used."
+    )
+
+    parser = parser.parse_args()
+    fen = parser.fen
+    depth = parser.depth
+
+    pos = fen_to_position_repr(fen)
+    # TODO: Add timer
+    n = perft(pos, depth)
+    print(f"Perft result: {n}")
+
