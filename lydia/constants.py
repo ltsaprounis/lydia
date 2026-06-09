@@ -74,3 +74,4 @@ PIECE_MOVES = {
     ),  # knight
     "P": (N, N + W, N + E),  # pawn
 }
+
