@@ -485,13 +485,13 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
         for move in PIECE_MOVES[piece_type]:
             # check the first move in that direction
             target_square_pos = piece_pos + move
-            target_square_str = board[target_square_pos]
+            target_square_str = pos.board[target_square_pos]
             while target_square_str == ".":
                 # if the previous move was valid, add it to the list
                 yield Move(piece_pos, target_square_pos, "")
                 # generate the next move
                 target_square_pos += move
-                target_square_str = board[target_square_pos]
+                target_square_str = pos.board[target_square_pos]
             if takes(target_square_str):
                 yield Move(piece_pos, target_square_pos, "")
 

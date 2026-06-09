@@ -2,8 +2,12 @@
 
 import pytest
 
+from lydia.constants import STARTING_FEN
 from lydia.main import (
     Position,
+    Move,
+    gen_legal_moves,
+    make_move,
     fen_to_position_repr,
     get_square_coordinates,
     get_square_index,
@@ -73,3 +77,26 @@ def test_fen_to_position_repr(fen, pos):
     """Tests that a FEN string is converted to a Position object correctly."""
     assert pos == fen_to_position_repr(fen=fen)
     return None
+
+
+def test_fen_vs_make_move_state():
+    """Tests a bug in initialising the same position vs getting there with moves."""
+    fen = "rnbqkbnr/ppp1pppp/3p4/1B6/4P3/8/PPPP1PPP/RNBQK1NR b KQkq - 0 1"
+    fen_pos = fen_to_position_repr(fen)
+    pos = fen_to_position_repr(STARTING_FEN)
+    moves_sequence = [Move(85, 65, ""), Move(34, 44, ""), Move(96, 52, "")]
+    for m in moves_sequence:
+        pos = make_move(move=m, pos=pos)
+        assert pos is not None
+    # board
+    assert fen_pos.board == pos.board
+    # player turn
+    assert fen_pos.player == pos.player
+    # castling rights
+    assert fen_pos.castling_rights == pos.castling_rights
+
+    # check that we get the same number of legal moves
+    fen_pos_legal_moves = list(gen_legal_moves(fen_pos))
+    pos_legal_moves = list(gen_legal_moves(pos))
+    assert len(fen_pos_legal_moves) == len(pos_legal_moves)
+
