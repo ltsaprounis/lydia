@@ -79,6 +79,11 @@ def test_fen_to_position_repr(fen, pos):
     return None
 
 
+# TODO: Add tests for make_move
+# TODO: Add tests for gen_pseudolegal_moves
+# TODO: Add tests for gen_legal_moves
+
+
 def test_fen_vs_make_move_state():
     """Tests a bug in initialising the same position vs getting there with moves."""
     fen = "rnbqkbnr/ppp1pppp/3p4/1B6/4P3/8/PPPP1PPP/RNBQK1NR b KQkq - 0 1"
