@@ -29,7 +29,7 @@ White en-passant to gives a check:
 `uv run python lydia/main.py --fen "8/5k2/8/2Pp4/2B5/1K6/8/8 w - d6 0 1"`
 
 **Note:** This post in the talks chess forum has some nice FEN postions to test if move
-generation works properly:  
+generation works properly:
 https://talkchess.com/viewtopic.php?t=47318
 
 `timeit.timeit` from the python standard library is very useful for checking small
