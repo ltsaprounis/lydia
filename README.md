@@ -10,6 +10,11 @@ square is occupied by a friendly piece (i.e. that piece is being defended).
 - [X] Go for pseudolegal move generation.
 - [ ] use git-worktrees to do SPRT tests based on different tags / commits etc.
 
+## Questions
+- [ ] Is [unmakemove](https://www.chessprogramming.org/Unmake_Move) necessary, or
+is it better to do board state cloning everywhere? (simplicity VS memory efficency
+tradeoff).
+
 ## Random Notes and usefull stuff
 Below are some commands that are useful for testing and debugging.
 
