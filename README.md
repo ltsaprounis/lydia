@@ -7,7 +7,7 @@ used to play chess.
 ## Ideas
 - [ ] Keep count of the attacking pieces for each square, including cases where the
 square is occupied by a friendly piece (i.e. that piece is being defended).
-- [ ] Go for pseudolegal move generation.
+- [X] Go for pseudolegal move generation.
 - [ ] use git-worktrees to do SPRT tests based on different tags / commits etc.
 
 ## Random Notes and usefull stuff
