@@ -4,16 +4,25 @@ A chess engine implemented in python.
 Why call it lydia? Long story, but to make a long story short, it's named after my niece who
 used to play chess.
 
+## TODOs:
+- [ ] Function that converts a move object to UCI move string and its inverse.
+- [ ] Function that converts the board repr to FEN.
+
 ## Ideas
+- [X] Go for pseudolegal move generation.
+- [ ] Check this webpage to compare my perft results. Note, I could do something similar,
+even with a search to find the move that causes the diff, comparing to the move generation
+of stockfish or [python-chess](https://python-chess.readthedocs.io/en/latest/index.html)
+- [ ] use git-worktrees to do SPRT tests based on different tags / commits etc.
+- [ ] Reflection test: test that "flipping" the board results in the same move
+and positons.
 - [ ] Keep count of the attacking pieces for each square, including cases where the
 square is occupied by a friendly piece (i.e. that piece is being defended).
-- [X] Go for pseudolegal move generation.
-- [ ] use git-worktrees to do SPRT tests based on different tags / commits etc.
 
 ## Questions
-- [ ] Is [unmakemove](https://www.chessprogramming.org/Unmake_Move) necessary, or
+- [X] Is [unmakemove](https://www.chessprogramming.org/Unmake_Move) necessary, or
 is it better to do board state cloning everywhere? (simplicity VS memory efficency
-tradeoff).
+tradeoff). For a sunfish style engine it's not, however for other engines it will be.
 
 ## Random Notes and usefull stuff
 Below are some commands that are useful for testing and debugging.

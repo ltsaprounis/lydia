@@ -2,9 +2,12 @@
 
 ## Move generation issues
 
-### 2. Missing ~1000 moves in Perft at depth 3.
+### 2. [FIXED] Missing ~1000 moves in Perft at depth 3.
 **To reproduce:**
 1. `uv run python lydia/perft.py --depth 3`
+
+**The issue:**
+I was using the pos variable instead of the _pos variable inside the move for loop.
 
 ### 1. [FIXED] Missing available moves when the king is in check
 

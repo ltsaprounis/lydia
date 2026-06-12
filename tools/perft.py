@@ -17,6 +17,7 @@ logger.setLevel(logging.INFO)
 # https://www.chessprogramming.org/Perft
 
 def perft(pos: Position, depth: int) -> int:
+    """Runs a perft test."""
     n_moves = 0
     if depth == 0:
         # If you reach depth zero you simply count the move you're at, it's the end of
@@ -25,8 +26,18 @@ def perft(pos: Position, depth: int) -> int:
     moves = list(gen_legal_moves(pos=pos))
     for move in moves:
         _pos = make_move(move=move, pos=pos)
-        n_moves += perft(pos, depth-1)
+        n_moves += perft(_pos, depth-1) if _pos else 0
     return n_moves
+
+
+def divide(pos: Position, depth: int) -> dict[str, int]:
+    """Runs a perft test and returns a dict of the count for each move at depth - 1."""
+    move_perft = {}
+    moves = list(gen_legal_moves(pos=pos))
+    for move in moves:
+        _pos = make_move(move=move, pos=pos)
+        move_perft[str(move)] = perft(pos=_pos, depth=depth-1) if _pos is not None else 0
+    return move_perft
 
 
 if __name__ == "__main__":
