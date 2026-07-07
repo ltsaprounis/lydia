@@ -13,11 +13,16 @@ from lydia.main import (
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
-# TODO: Perft test, simple recursion on the move generation. See:
-# https://www.chessprogramming.org/Perft
+# TODO: I need functions for Move to uci move and vice versa and the same for board 
+# repr to FEN
+# TODO: Create a json doc of known / correct positions and perft results at different
+# depths
 
 def perft(pos: Position, depth: int) -> int:
-    """Runs a perft test."""
+    """Runs a perft test.
+
+    For more info see: # https://www.chessprogramming.org/Perft
+    """
     n_moves = 0
     if depth == 0:
         # If you reach depth zero you simply count the move you're at, it's the end of
@@ -63,6 +68,14 @@ if __name__ == "__main__":
 
     pos = fen_to_position_repr(fen)
     # TODO: Add timer
+    t0 = perf_counter_ns()
     n = perft(pos, depth)
-    print(f"Perft result: {n}")
+    duration = perf_counter_ns() - t0
+    print(f"Perft result: {n:,}")
+    print(f"Duration: {duration} nanoseconds ({duration / (10**9)} seconds)")
+    div_result = divide(pos, depth)
+    print("Divide:")
+    for move, n_pos in div_result.items():
+        # TODO: Add the FEN here for easier debugging.
+        print(f"{move}: {n_pos:,}")
 
