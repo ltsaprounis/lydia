@@ -15,8 +15,10 @@ logger.setLevel(logging.INFO)
 
 # TODO: I need functions for Move to uci move and vice versa and the same for board 
 # repr to FEN
+
 # TODO: Create a json doc of known / correct positions and perft results at different
-# depths
+# depths or use this txt file instead:
+# https://www.madchess.net/wp-content/uploads/tests/TestPositions.txt
 
 def perft(pos: Position, depth: int) -> int:
     """Runs a perft test.
