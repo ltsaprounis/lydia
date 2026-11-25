@@ -2,6 +2,41 @@
 
 ## Move generation issues
 
+### 3 Extra moves in Perft at depth 4
+**To reproduce:**
+1. `uv run python lydia/perft.py --depth 4`
+
+**Output:**
+```
+Perft result: 200,915
+Duration: 1344421958 nanoseconds (1.344421958 seconds)
+Divide:
+a2a4: 9,412
+a2a3: 8,533
+b2b4: 9,416
+b2b3: 9,429
+c2c4: 9,831
+c2c3: 9,356
+d2d4: 12,563
+d2d3: 12,083
+e2e4: 13,294
+e2e3: 13,268
+f2f4: 9,008
+f2f3: 8,533
+g2g4: 9,412
+g2g3: 9,429
+h2h4: 9,412
+h2h3: 8,533
+b1c3: 10,293
+b1a3: 9,414
+g1h3: 9,410
+g1f3: 10,286
+```
+
+Expected output would be 197,281 (~4K diff) based on the docs here
+https://chessprogramming.org/Perft_Results#initial-position
+
+
 ### 2. [FIXED] Missing ~1000 moves in Perft at depth 3.
 **To reproduce:**
 1. `uv run python lydia/perft.py --depth 3`
