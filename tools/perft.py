@@ -4,6 +4,7 @@ Requires development dependencies to run comparisons against python chess.
 """
 
 import argparse
+from enum import Enum
 from time import perf_counter_ns
 from copy import deepcopy
 import logging
@@ -31,6 +32,11 @@ logger.setLevel(logging.DEBUG)
 # depths or use this txt file instead:
 # https://www.madchess.net/wp-content/uploads/tests/TestPositions.txt
 
+class TerminalColor:
+    GREEN = "\033[92m"
+    RED = "\033[91m"
+    NORMAL = "\033[00m"
+
 
 def perft(pos: Position, depth: int) -> int:
     """Runs a perft test.
@@ -50,13 +56,13 @@ def perft(pos: Position, depth: int) -> int:
     return n_moves
 
 
-def divide(pos: Position, depth: int) -> dict[Move, int]:
+def divide(pos: Position, depth: int) -> dict[str, int]:
     """Runs a perft test and returns a dict of the count for each move at depth - 1."""
     move_perft = {}
     moves = list(gen_legal_moves(pos=pos))
     for move in moves:
         _pos = make_move(move=move, pos=pos)
-        move_perft[move] = (
+        move_perft[move_to_uci(move)] = (
             perft(pos=_pos, depth=depth - 1) if _pos is not None else 0
         )
     return move_perft
@@ -88,6 +94,9 @@ def _python_chess_divide(pos: chess.Board, depth: int) -> dict[str, int]:
     return move_perft
 
 
+def _color_diff(result: int, reference: int) -> str:
+    """Colors the diff green if the same, red if not."""
+    return TerminalColor.GREEN if result == reference else TerminalColor.RED
 
 
 if __name__ == "__main__":
@@ -112,26 +121,46 @@ if __name__ == "__main__":
     depth = parser.depth
 
     pos = fen_to_position_repr(fen)
-    # TODO: Add timer
     t0 = perf_counter_ns()
     n = perft(pos, depth)
     duration = perf_counter_ns() - t0
-    print(f"Perft result: {n:,}")
-    print(f"Duration: {duration} nanoseconds ({duration / (10**9)} seconds)")
+
     div_result = divide(pos, depth)
     div_sum = sum(div_result.values())
     assert n == div_sum, f"perft {n: ,} is not matching divide sum {div_sum: ,}"
-    print("Divide:")
-    for move, n_pos in div_result.items():
-        # TODO: Add the FEN here for easier debugging.
-        uci_move = move_to_uci(move)
-        print(f"{uci_move}: {n_pos:,}")
 
-    # python-chess perft
+    # python-chess benchmark
     chess_pos = chess.Board(fen=fen)
-    chess_perft = _python_chess_perft(pos=chess_pos, depth=depth)
+    chess_n = _python_chess_perft(pos=chess_pos, depth=depth)
     chess_divide = _python_chess_divide(pos=chess_pos, depth=depth)
-    assert chess_perft == sum(chess_divide.values()), "python chess perft is not matching divide sum"
-    print(f"python chess perft: {chess_perft: ,}")
-    print(chess_divide)
+    assert chess_n == sum(chess_divide.values()), "python chess perft is not matching divide sum"
+
+
+    print(f"{_color_diff(n, chess_n)}Perft result: {n:,}")
+    print(
+        (f"> reference is {chess_n}, diff is {chess_n - n}" if n != chess_n else "")
+        + TerminalColor.NORMAL
+    )
+    print(f"> Duration: {duration} nanoseconds ({duration / (10**9)} seconds)")
+    print("> Divide:")
+    moves = list(set(div_result.keys()).union(set(chess_divide)))
+    for move in moves:
+        # TODO: Add the FEN here for easier debugging.
+        n_pos_result = div_result.get(move, None)
+        n_pos_reference = chess_divide.get(move, None)
+        if n_pos_result is None:
+            print(
+                f"   {TerminalColor.RED} {move}: Move in reference but not in result divide")
+        elif n_pos_reference is None:
+            print(
+                f"   {TerminalColor.RED} {move}: Move in result but not in reference divide")
+        else:
+            print(
+                f"    {_color_diff(n_pos_result, n_pos_reference)}{move}: {n_pos_result:,}"
+                + (
+                    f" (reference {n_pos_reference: ,}, diff is {n_pos_reference - n_pos_result: ,})"
+                    if n_pos_reference != n_pos_result else ""
+                )
+                + TerminalColor.NORMAL
+            )
 
