@@ -30,8 +30,7 @@ Below are some commands that are useful for testing and debugging.
 Starting at the starting position:  
 `uv run python lydia/main.py`
 
-Starting with interesting FEN positions:  
-- `uv run python lydia/main.py --fen "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1`
+Starting with interesting FEN positions:  - `uv run python lydia/main.py --fen "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1`
 
 Black king in check:
 `uv run python lydia/main.py --fen "rnbqkbnr/ppp1pppp/8/1B1p4/4P3/8/PPPP1PPP/RNBQK1NR w KQkq - 0 1"`
