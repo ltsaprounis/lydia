@@ -104,4 +104,3 @@ def test_fen_vs_make_move_state():
     fen_pos_legal_moves = list(gen_legal_moves(fen_pos))
     pos_legal_moves = list(gen_legal_moves(pos))
     assert len(fen_pos_legal_moves) == len(pos_legal_moves)
-

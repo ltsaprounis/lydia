@@ -48,6 +48,7 @@ class Move(NamedTuple):
     promotion : what piece to promote to (Literal["Q", "R", "B", "N", ""])
 
     """
+
     source: int
     target: int
     promotion: Literal["Q", "R", "B", "N", ""]
@@ -65,6 +66,7 @@ class Position(NamedTuple):
     enpassant_square : index of the enpasant square (int | None)
 
     """
+
     board: str
     player: Literal["w", "b"]
     castling_rights: str
@@ -252,7 +254,32 @@ def get_square_coordinates(idx) -> tuple[int, int]:
 
     Note: this should be the inverse of the get_square_index function above
     """
+    # TODO: raise value Error for bad idx (e.g. higher than max)
     return 9 - int(idx / 10), idx % 10 - 1
+
+
+def move_to_uci(move: Move) -> str:
+    """Converts the internal Move object to the UCI move representation equivalent.
+
+     Examples
+    --------
+    >>> move_to_uci(Move(source=81, target=61, promotion=""))
+    'a2a4'
+    """
+    # TODO: Add more examples for tests.
+    source_row, source_col = get_square_coordinates(idx=move.source)
+    target_row, target_col = get_square_coordinates(idx=move.target)
+    col_letters = "abcdefgh"
+    return (
+        col_letters[source_col]
+        + str(source_row + 1)
+        + col_letters[target_col]
+        + str(target_row + 1)
+        + move.promotion.lower()
+    )
+
+
+# TODO: board repr to FEN
 
 
 # TODO: add test that makes sure that make_move has no sideffects in parent position.
@@ -509,19 +536,24 @@ def gen_legal_moves(pos: Position) -> Iterator[Move]:
 
     """
     for i, p in enumerate(pos.board):
-        if p  not in (".", "#", "\n"):
+        if p not in (".", "#", "\n"):
             if p.isupper() and pos.player == "w":
                 king_pos = pos.board.find("K")
                 for move in gen_pseudolegal_moves(i, pos):
                     new_pos = make_move(move, pos)
-                    if new_pos and not is_square_attacked_by_black(king_pos, new_pos.board):
+                    if new_pos and not is_square_attacked_by_black(
+                        king_pos, new_pos.board
+                    ):
                         yield move
             elif p.islower() and pos.player == "b":
                 king_pos = pos.board.find("k")
                 for move in gen_pseudolegal_moves(i, pos):
                     new_pos = make_move(move, pos)
-                    if new_pos and not is_square_attacked_by_white(king_pos, new_pos.board):
+                    if new_pos and not is_square_attacked_by_white(
+                        king_pos, new_pos.board
+                    ):
                         yield move
+
 
 # The functions below check if a square is attacked by an piece of a specified color.
 def is_square_attacked_by_black(square_idx, board) -> bool:

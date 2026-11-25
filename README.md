@@ -46,7 +46,7 @@ White en-passant to gives a check:
 generation works properly:
 https://talkchess.com/viewtopic.php?t=47318
 
-`timeit.timeit` from the python standard library is very useful for checking small
+`timeit.timeit` from the python standard library is very useful for checking
 the time it takes for small isolated functions.
 
 ## How to play

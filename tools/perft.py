@@ -6,19 +6,24 @@ import logging
 
 from lydia.constants import STARTING_FEN
 from lydia.main import (
-    Position, Move, fen_to_position_repr, make_move, gen_legal_moves,
+    Position,
+    Move,
+    fen_to_position_repr,
+    make_move,
+    gen_legal_moves,
 )
 
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
-# TODO: I need functions for Move to uci move and vice versa and the same for board 
+# TODO: I need functions for Move to uci move and vice versa and the same for board
 # repr to FEN
 
 # TODO: Create a json doc of known / correct positions and perft results at different
 # depths or use this txt file instead:
-# https://www.madchess.net/wp-content/uploads/tests/TestPositions.txt
+# https://www.madchess.net/wp-content/uploads/tests/TestPositions.txt
+
 
 def perft(pos: Position, depth: int) -> int:
     """Runs a perft test.
@@ -33,7 +38,7 @@ def perft(pos: Position, depth: int) -> int:
     moves = list(gen_legal_moves(pos=pos))
     for move in moves:
         _pos = make_move(move=move, pos=pos)
-        n_moves += perft(_pos, depth-1) if _pos else 0
+        n_moves += perft(_pos, depth - 1) if _pos else 0
     return n_moves
 
 
@@ -43,7 +48,9 @@ def divide(pos: Position, depth: int) -> dict[str, int]:
     moves = list(gen_legal_moves(pos=pos))
     for move in moves:
         _pos = make_move(move=move, pos=pos)
-        move_perft[str(move)] = perft(pos=_pos, depth=depth-1) if _pos is not None else 0
+        move_perft[str(move)] = (
+            perft(pos=_pos, depth=depth - 1) if _pos is not None else 0
+        )
     return move_perft
 
 
@@ -54,14 +61,14 @@ if __name__ == "__main__":
         type=str,
         required=False,
         default=STARTING_FEN,
-        help="FEN for starting position. If not specified, initial position is used."
+        help="FEN for starting position. If not specified, initial position is used.",
     )
     parser.add_argument(
         "--depth",
         type=int,
         required=False,
         default=5,
-        help="depth for Perft test, if not specified, 5 is used."
+        help="depth for Perft test, if not specified, 5 is used.",
     )
 
     parser = parser.parse_args()
@@ -80,4 +87,3 @@ if __name__ == "__main__":
     for move, n_pos in div_result.items():
         # TODO: Add the FEN here for easier debugging.
         print(f"{move}: {n_pos:,}")
-
