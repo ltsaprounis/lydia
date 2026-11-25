@@ -7,10 +7,11 @@ readme = "README.md"
 requires-python = "~=3.13.0"
 dependencies = [ ] # The ambition is to keep this empty until it's time for NNUE
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
     "pytest >=8.1.1,<9",
-    "ruff"
+    "ruff",
+    "chess"
 ]
 
 [build-system]

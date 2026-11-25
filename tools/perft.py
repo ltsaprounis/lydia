@@ -1,4 +1,7 @@
-"""Utils for the chess engine."""
+"""Utils for the chess engine.
+
+Requires development dependencies to run comparisons against python chess.
+"""
 
 import argparse
 from time import perf_counter_ns
