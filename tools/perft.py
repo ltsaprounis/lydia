@@ -11,6 +11,7 @@ from lydia.main import (
     fen_to_position_repr,
     make_move,
     gen_legal_moves,
+    move_to_uci,
 )
 
 
@@ -42,13 +43,13 @@ def perft(pos: Position, depth: int) -> int:
     return n_moves
 
 
-def divide(pos: Position, depth: int) -> dict[str, int]:
+def divide(pos: Position, depth: int) -> dict[Move, int]:
     """Runs a perft test and returns a dict of the count for each move at depth - 1."""
     move_perft = {}
     moves = list(gen_legal_moves(pos=pos))
     for move in moves:
         _pos = make_move(move=move, pos=pos)
-        move_perft[str(move)] = (
+        move_perft[move] = (
             perft(pos=_pos, depth=depth - 1) if _pos is not None else 0
         )
     return move_perft
@@ -86,4 +87,6 @@ if __name__ == "__main__":
     print("Divide:")
     for move, n_pos in div_result.items():
         # TODO: Add the FEN here for easier debugging.
-        print(f"{move}: {n_pos:,}")
+        uci_move = move_to_uci(move)
+        print(f"{uci_move}: {n_pos:,}")
+
