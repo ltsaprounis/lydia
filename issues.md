@@ -2,9 +2,51 @@
 
 ## Move generation issues
 
+### 5. More moves in Perft of tricky position
+
+Found this position in this gist ->
+[chess perft test positions](https://gist.github.com/peterellisjones/8c46c28141c162d1d8a0f0badbc9cff9)
+It's the last one in the gist. Some others (not all) that I tried were fine, might be a good
+set to create a unit test out of it at some point.
+
+
+**To reproduce:**
+ `uv run tools/perft.py --fen "8/8/2k5/5q2/5n2/8/5K2/8 b - - 0 1" --depth 4`
+
+**Deepdives**
+`uv run tools/perft.py --fen "8/8/2k5/5q2/8/8/5Kn1/8 w - - 1 2" --depth 3`
+```
+Perft result: 868
+> reference is  534, diff is -334
+> Duration: 9337458 nanoseconds (0.009337458 seconds)
+> Divide:
+    f2e2: 127
+        > FEN: 8/8/2k5/5q2/8/8/4K1n1/8 b - - 2 2
+    f2g3: 123
+        > FEN: 8/8/2k5/5q2/8/6K1/6n1/8 b - - 2 2
+    f2g1: 456 (reference  122, diff is -334)
+        > FEN: 8/8/2k5/5q2/8/8/6n1/6K1 b - - 2 2
+    f2g2: 162
+        > FEN: 8/8/2k5/5q2/8/8/6K1/8 b - - 0 2
+```
+
+The strange thing is that feeding the failing position into a new perft gives me the
+right reference number back:
+`uv run tools/perft.py --fen "8/8/2k5/5q2/8/8/6n1/6K1 b - - 2 2" --depth 2`
+```
+Perft result: 122
+```
+
+My first idea was castling rights but there's no castling rights anyway so it must be
+something else.
+
+It was castling rights, but in a very creative way... I made a rook appear out of nowhere
+because the king is moving to its castling square FFS.
+![oh look a rook!](./images/move-gen-issue-5.png)
+
 ### 4. [FIXED] Less moves in Perft at depth 5 (depth 4 is fine...)
 
-issue found in lydia/main.py `gen_legal_moves`.
+Issue found in lydia/main.py `gen_legal_moves`.
 ```python
 if new_pos and not is_square_attacked_by_black(
                         king_pos, new_pos.board
