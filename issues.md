@@ -52,7 +52,9 @@ Perft result: 4,865,421
         > FEN: rnbqkbnr/pppppppp/8/8/P7/8/1PPPPPPP/RNBQKBNR b KQkq - 0 1
 ```
 
-**Deepdive 1:** `uv run tools/perft.py --fen "rnbqkbnr/pppppppp/8/8/8/5P2/PPPPP1PP/RNBQKBNR b KQkq - 0 1" --depth 4`
+**Deepdive:** 
+`uv run tools/perft.py --fen "rnbqkbnr/pppppppp/8/8/8/5P2/PPPPP1PP/RNBQKBNR b KQkq - 0 1" --depth 4`
+
 ```
 uv run tools/perft.py --fen "rnbqkbnr/pppppppp/8/8/8/5P2/PPPPP1PP/RNBQKBNR b KQkq - 0 1" --depth 4
 Perft result: 178,859
@@ -101,6 +103,31 @@ Perft result: 178,859
         > FEN: r1bqkbnr/pppppppp/n7/8/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 1 2
 ```
 
+Same as issue 3, running perft iteratively in the missmatch positions from divide and 
+decreasing the depth each time (something that I can automated at some point and get the
+list of problematic positions tbh).
+`uv run tools/perft.py --fen "rnbqk1nr/pppp1ppp/8/2b1p3/8/5P2/PPPPPKPP/RNBQ1BNR w kq - 2 3" --depth 1`
+
+```
+Perft result: 2
+> reference is  4, diff is  2
+> Duration: 105167 nanoseconds (0.000105167 seconds)
+> Divide:
+    f2g3: Move in reference but not in result divide
+        > FEN: rnbqk1nr/pppp1ppp/8/2b1p3/8/5PK1/PPPPP1PP/RNBQ1BNR b kq - 3 3
+    f2e1: Move in reference but not in result divide
+        > FEN: rnbqk1nr/pppp1ppp/8/2b1p3/8/5P2/PPPPP1PP/RNBQKBNR b kq - 3 3
+    e2e3: 1
+        > FEN: rnbqk1nr/pppp1ppp/8/2b1p3/8/4PP2/PPPP1KPP/RNBQ1BNR b kq - 0 3
+    d2d4: 1
+        > FEN: rnbqk1nr/pppp1ppp/8/2b1p3/3P4/5P2/PPP1PKPP/RNBQ1BNR b kq - 0 3
+```
+
+The issue on the problem above is that the king should be able to move to g3 and e1,
+since these are not attacked by any piece from black.
+
+![king move gen](images/issue-4-move-gen.png)
+
 ### 3 [FIXED] Extra moves in Perft at depth 3
 
 Fixed in commit e59c3816b38f2f1dd960431578dc3ffbed0c7696. Had to allow the double square
@@ -138,6 +165,7 @@ Perft result: 8,982
 ```
 
 The issue is that when the knight is moved, the pawns are allowed to jump over the knight.
+
 ![pawn moves issue](./images/issue-3-move-gen-pawn.png)
 
 The debugging process was done by running the perft test with the python-chess reference
