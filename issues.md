@@ -52,20 +52,53 @@ Perft result: 4,865,421
         > FEN: rnbqkbnr/pppppppp/8/8/P7/8/1PPPPPPP/RNBQKBNR b KQkq - 0 1
 ```
 
-**Deepdive 1:** `uv run tools/perft.py --fen "nbqkbnr/pppppppp/8/8/8/5P2/PPPPP1PP/RNBQKBNR b KQkq - 0 1" --depth 4`
+**Deepdive 1:** `uv run tools/perft.py --fen "rnbqkbnr/pppppppp/8/8/8/5P2/PPPPP1PP/RNBQKBNR b KQkq - 0 1" --depth 4`
 ```
-Traceback (most recent call last):
-  File "/Users/ltsaprounis/repos/lydia/tools/perft.py", line 125, in <module>
-    n = perft(pos, depth)
-  File "/Users/ltsaprounis/repos/lydia/tools/perft.py", line 52, in perft
-    moves = list(gen_legal_moves(pos=pos))
-  File "/Users/ltsaprounis/repos/lydia/lydia/main.py", line 550, in gen_legal_moves
-    for move in gen_pseudolegal_moves(i, pos):
-                ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
-  File "/Users/ltsaprounis/repos/lydia/lydia/main.py", line 423, in gen_pseudolegal_moves
-    assert pos.board[25] == "k" and pos.board[28] == "r", (
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: Kingside castling issue
+uv run tools/perft.py --fen "rnbqkbnr/pppppppp/8/8/8/5P2/PPPPP1PP/RNBQKBNR b KQkq - 0 1" --depth 4
+Perft result: 178,859
+> reference is  178,889, diff is  30
+> Duration: 1178605709 nanoseconds (1.178605709 seconds)
+> Divide:
+    g8h6: 8,062 (reference  8,064, diff is  2)
+        > FEN: rnbqkb1r/pppppppp/7n/8/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 1 2
+    g7g6: 8,504
+        > FEN: rnbqkbnr/pppppp1p/6p1/8/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2
+    f7f5: 8,124
+        > FEN: rnbqkbnr/ppppp1pp/8/5p2/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2
+    c7c5: 8,869 (reference  8,871, diff is  2)
+        > FEN: rnbqkbnr/pp1ppppp/8/2p5/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2
+    a7a6: 7,697
+        > FEN: rnbqkbnr/1ppppppp/p7/8/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2
+    d7d5: 11,334
+        > FEN: rnbqkbnr/ppp1pppp/8/3p4/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2
+    e7e6: 11,623 (reference  11,632, diff is  9)
+        > FEN: rnbqkbnr/pppp1ppp/4p3/8/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2
+    h7h6: 7,697
+        > FEN: rnbqkbnr/ppppppp1/7p/8/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2
+    g8f6: 8,830 (reference  8,834, diff is  4)
+        > FEN: rnbqkb1r/pppppppp/5n2/8/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 1 2
+    d7d6: 10,902
+        > FEN: rnbqkbnr/ppp1pppp/3p4/8/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2
+    c7c6: 8,403 (reference  8,407, diff is  4)
+        > FEN: rnbqkbnr/pp1ppppp/2p5/8/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2
+    g7g5: 8,507
+        > FEN: rnbqkbnr/pppppp1p/8/6p1/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2
+    f7f6: 7,697
+        > FEN: rnbqkbnr/ppppp1pp/5p2/8/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2
+    h7h5: 8,490
+        > FEN: rnbqkbnr/ppppppp1/8/7p/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2
+    b7b5: 8,492
+        > FEN: rnbqkbnr/p1pppppp/8/1p6/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2
+    a7a5: 8,490
+        > FEN: rnbqkbnr/1ppppppp/8/p7/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2
+    e7e5: 11,670 (reference  11,679, diff is  9)
+        > FEN: rnbqkbnr/pppp1ppp/8/4p3/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2
+    b8c6: 8,877
+        > FEN: r1bqkbnr/pppppppp/2n5/8/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 1 2
+    b7b6: 8,505
+        > FEN: rnbqkbnr/p1pppppp/1p6/8/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2
+    b8a6: 8,086
+        > FEN: r1bqkbnr/pppppppp/n7/8/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 1 2
 ```
 
 ### 3 [FIXED] Extra moves in Perft at depth 3
