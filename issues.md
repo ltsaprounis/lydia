@@ -2,7 +2,7 @@
 
 ## Move generation issues
 
-### 4 Less moves in Perft at depth 5 (depth 4 is fine...)
+### 4. [FIXED] Less moves in Perft at depth 5 (depth 4 is fine...)
 
 issue found in lydia/main.py `gen_legal_moves`.
 ```python
@@ -138,7 +138,7 @@ since these are not attacked by any piece from black.
 
 ![king move gen](images/issue-4-move-gen.png)
 
-### 3 [FIXED] Extra moves in Perft at depth 3
+### 3. [FIXED] Extra moves in Perft at depth 3
 
 Fixed in commit e59c3816b38f2f1dd960431578dc3ffbed0c7696. Had to allow the double square
 move for the pawns if the intermediate square is empty too.

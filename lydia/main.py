@@ -538,19 +538,17 @@ def gen_legal_moves(pos: Position) -> Iterator[Move]:
     for i, p in enumerate(pos.board):
         if p not in (".", "#", "\n"):
             if p.isupper() and pos.player == "w":
-                king_pos = pos.board.find("K")
                 for move in gen_pseudolegal_moves(i, pos):
                     new_pos = make_move(move, pos)
                     if new_pos and not is_square_attacked_by_black(
-                        king_pos, new_pos.board
+                        new_pos.board.find("K"), new_pos.board
                     ):
                         yield move
             elif p.islower() and pos.player == "b":
-                king_pos = pos.board.find("k")
                 for move in gen_pseudolegal_moves(i, pos):
                     new_pos = make_move(move, pos)
                     if new_pos and not is_square_attacked_by_white(
-                        king_pos, new_pos.board
+                        new_pos.board.find("k"), new_pos.board
                     ):
                         yield move
 
