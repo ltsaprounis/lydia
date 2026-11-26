@@ -2,6 +2,56 @@
 
 ## Move generation issues
 
+### 4 Extra moves in Perft at depth 5 (depth 4 is fine...)
+
+**To reproduce:** `uv run tools/perft.py --depth 5`
+```
+Perft result: 4,865,421
+> reference is 4865609, diff is 188
+> Duration: 33181532666 nanoseconds (33.181532666 seconds)
+> Divide:
+    b1a3: 198,572
+        > FEN: rnbqkbnr/pppppppp/8/8/8/N7/PPPPPPPP/R1BQKBNR b KQkq - 1 1
+    e2e3: 402,968 (reference  402,988, diff is  20)
+        > FEN: rnbqkbnr/pppppppp/8/8/8/4P3/PPPP1PPP/RNBQKBNR b KQkq - 0 1
+    b2b4: 216,145
+        > FEN: rnbqkbnr/pppppppp/8/8/1P6/8/P1PPPPPP/RNBQKBNR b KQkq - 0 1
+    f2f4: 198,435 (reference  198,473, diff is  38)
+        > FEN: rnbqkbnr/pppppppp/8/8/5P2/8/PPPPP1PP/RNBQKBNR b KQkq - 0 1
+    b2b3: 215,255
+        > FEN: rnbqkbnr/pppppppp/8/8/8/1P6/P1PPPPPP/RNBQKBNR b KQkq - 0 1
+    g1f3: 233,491
+        > FEN: rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1
+    g2g4: 214,048
+        > FEN: rnbqkbnr/pppppppp/8/8/6P1/8/PPPPPP1P/RNBQKBNR b KQkq - 0 1
+    e2e4: 405,361 (reference  405,385, diff is  24)
+        > FEN: rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1
+    a2a3: 181,046
+        > FEN: rnbqkbnr/pppppppp/8/8/8/P7/1PPPPPPP/RNBQKBNR b KQkq - 0 1
+    d2d3: 328,479 (reference  328,511, diff is  32)
+        > FEN: rnbqkbnr/pppppppp/8/8/8/3P4/PPP1PPPP/RNBQKBNR b KQkq - 0 1
+    b1c3: 234,656
+        > FEN: rnbqkbnr/pppppppp/8/8/8/2N5/PPPPPPPP/R1BQKBNR b KQkq - 1 1
+    d2d4: 361,746 (reference  361,790, diff is  44)
+        > FEN: rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1
+    h2h3: 181,044
+        > FEN: rnbqkbnr/pppppppp/8/8/8/7P/PPPPPPP1/RNBQKBNR b KQkq - 0 1
+    f2f3: 178,859 (reference  178,889, diff is  30)
+        > FEN: rnbqkbnr/pppppppp/8/8/8/5P2/PPPPP1PP/RNBQKBNR b KQkq - 0 1
+    g2g3: 217,210
+        > FEN: rnbqkbnr/pppppppp/8/8/8/6P1/PPPPPP1P/RNBQKBNR b KQkq - 0 1
+    c2c4: 240,082
+        > FEN: rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b KQkq - 0 1
+    c2c3: 222,861
+        > FEN: rnbqkbnr/pppppppp/8/8/8/2P5/PP1PPPPP/RNBQKBNR b KQkq - 0 1
+    g1h3: 198,502
+        > FEN: rnbqkbnr/pppppppp/8/8/8/7N/PPPPPPPP/RNBQKB1R b KQkq - 1 1
+    h2h4: 218,829
+        > FEN: rnbqkbnr/pppppppp/8/8/7P/8/PPPPPPP1/RNBQKBNR b KQkq - 0 1
+    a2a4: 217,832
+        > FEN: rnbqkbnr/pppppppp/8/8/P7/8/1PPPPPPP/RNBQKBNR b KQkq - 0 1
+```
+
 ### 3 [FIXED] Extra moves in Perft at depth 3
 
 Fixed in commit e59c3816b38f2f1dd960431578dc3ffbed0c7696. Had to allow the double square
