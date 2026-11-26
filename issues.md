@@ -4,6 +4,16 @@
 
 ### 4 Less moves in Perft at depth 5 (depth 4 is fine...)
 
+issue found in lydia/main.py `gen_legal_moves`.
+```python
+if new_pos and not is_square_attacked_by_black(
+                        king_pos, new_pos.board
+                    ):
+    ...
+```
+The code above does an extra validation which might be redundant to see if the king is
+attacked after the move, but is using the position of the king in the old board.
+
 **To reproduce:** `uv run tools/perft.py --depth 5`
 ```
 Perft result: 4,865,421
