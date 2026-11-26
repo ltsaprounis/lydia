@@ -2,7 +2,7 @@
 
 ## Move generation issues
 
-### 4 Extra moves in Perft at depth 5 (depth 4 is fine...)
+### 4 Less moves in Perft at depth 5 (depth 4 is fine...)
 
 **To reproduce:** `uv run tools/perft.py --depth 5`
 ```
@@ -50,6 +50,22 @@ Perft result: 4,865,421
         > FEN: rnbqkbnr/pppppppp/8/8/7P/8/PPPPPPP1/RNBQKBNR b KQkq - 0 1
     a2a4: 217,832
         > FEN: rnbqkbnr/pppppppp/8/8/P7/8/1PPPPPPP/RNBQKBNR b KQkq - 0 1
+```
+
+**Deepdive 1:** `uv run tools/perft.py --fen "nbqkbnr/pppppppp/8/8/8/5P2/PPPPP1PP/RNBQKBNR b KQkq - 0 1" --depth 4`
+```
+Traceback (most recent call last):
+  File "/Users/ltsaprounis/repos/lydia/tools/perft.py", line 125, in <module>
+    n = perft(pos, depth)
+  File "/Users/ltsaprounis/repos/lydia/tools/perft.py", line 52, in perft
+    moves = list(gen_legal_moves(pos=pos))
+  File "/Users/ltsaprounis/repos/lydia/lydia/main.py", line 550, in gen_legal_moves
+    for move in gen_pseudolegal_moves(i, pos):
+                ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/Users/ltsaprounis/repos/lydia/lydia/main.py", line 423, in gen_pseudolegal_moves
+    assert pos.board[25] == "k" and pos.board[28] == "r", (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Kingside castling issue
 ```
 
 ### 3 [FIXED] Extra moves in Perft at depth 3
