@@ -2,6 +2,47 @@
 
 ## Move generation issues
 
+
+### 6. Castling rights still there even if the rook is taken
+
+`uv run tools/perft.py --depth 6`
+```
+Traceback (most recent call last):
+  File "/Users/ltsaprounis/repos/lydia/tools/perft.py", line 125, in <module>
+    n = perft(pos, depth)
+  File "/Users/ltsaprounis/repos/lydia/tools/perft.py", line 55, in perft
+    n_moves += perft(_pos, depth - 1) if _pos else 0
+               ~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/ltsaprounis/repos/lydia/tools/perft.py", line 55, in perft
+    n_moves += perft(_pos, depth - 1) if _pos else 0
+               ~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/ltsaprounis/repos/lydia/tools/perft.py", line 55, in perft
+    n_moves += perft(_pos, depth - 1) if _pos else 0
+               ~~~~~^^^^^^^^^^^^^^^^^
+  [Previous line repeated 2 more times]
+  File "/Users/ltsaprounis/repos/lydia/tools/perft.py", line 52, in perft
+    moves = list(gen_legal_moves(pos=pos))
+  File "/Users/ltsaprounis/repos/lydia/lydia/main.py", line 549, in gen_legal_moves
+    for move in gen_pseudolegal_moves(i, pos):
+                ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/Users/ltsaprounis/repos/lydia/lydia/main.py", line 424, in gen_pseudolegal_moves
+    assert pos.board[25] == "k" and pos.board[28] == "r", (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Kingside castling issue
+#########
+#########
+#r.bqkbnB
+#pppppp.p
+#..n.....
+#......p.
+#.P......
+#........
+#P.PPPPPP
+#RN.QKBNR
+#########
+#########
+```
+
 ### 5. More moves in Perft of tricky position
 
 Found this position in this gist ->
@@ -43,6 +84,9 @@ something else.
 It was castling rights, but in a very creative way... I made a rook appear out of nowhere
 because the king is moving to its castling square FFS.
 ![oh look a rook!](./images/move-gen-issue-5.png)
+
+The issue was that castling in make_move was only checking the target square of the king
+to make the castling move.
 
 ### 4. [FIXED] Less moves in Perft at depth 5 (depth 4 is fine...)
 

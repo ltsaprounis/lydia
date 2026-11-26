@@ -322,9 +322,7 @@ def make_move(move: Move, pos: Position) -> Position | None:
     if moving_piece_type == "K":
         if pos.player == "w":
             new_castling_rights = new_castling_rights.replace("K", "").replace("Q", "")
-            # TODO: Verify this fix better. Check move gen issue 5 in issues log.
-            # The way the code is now everytime the king goes to that square, we add a 
-            # rook ffs.
+
             if (target == 97) and ("K" in pos.castling_rights):
                 new_board = _place_piece(new_board, 96, "R")
                 new_board = _place_piece(new_board, 98, ".")
@@ -389,7 +387,7 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
 
             # TODO: Remove assert later.
             assert pos.board[95] == "K" and pos.board[98] == "R", (
-                "Kingside castling issue"
+                f"Kingside castling issue\n{pos.board}"
             )
 
             # if the squares betwen the rook and the king are empty.
@@ -407,7 +405,7 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
         elif "Q" in pos.castling_rights:
             # TODO: Remove assert later.
             assert pos.board[95] == "K" and pos.board[91] == "R", (
-                "Queenside castling issue"
+                f"Queenside castling issue\n{pos.board}"
             )
             # if the squares betwen the rook and the king are empty.
             if pos.board[92] == pos.board[93] == pos.board[94] == ".":
@@ -424,7 +422,7 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
         if "k" in pos.castling_rights:
             # TODO: Remove assert later.
             assert pos.board[25] == "k" and pos.board[28] == "r", (
-                "Kingside castling issue"
+                f"Kingside castling issue\n{pos.board}"
             )
 
             # if the squares betwen the rook and the king are empty.
@@ -442,7 +440,7 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
         elif "q" in pos.castling_rights:
             # TODO: Remove assert later.
             assert pos.board[25] == "k" and pos.board[21] == "r", (
-                "Queenside castling issue"
+                f"Queenside castling issue\n{pos.board}"
             )
             # if the squares betwen the rook and the king are empty.
             if pos.board[22] == pos.board[23] == pos.board[24] == ".":
