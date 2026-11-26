@@ -138,7 +138,7 @@ if __name__ == "__main__":
 
     print(f"{_color_diff(n, chess_n)}Perft result: {n:,}")
     print(
-        (f"> reference is {chess_n}, diff is {chess_n - n}" if n != chess_n else "")
+        (f"> reference is {chess_n: ,}, diff is {chess_n - n: ,}" if n != chess_n else "")
         + TerminalColor.NORMAL
     )
     print(f"> Duration: {duration} nanoseconds ({duration / (10**9)} seconds)")
