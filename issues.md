@@ -2,7 +2,10 @@
 
 ## Move generation issues
 
-### 3 Extra moves in Perft at depth 3
+### 3 [FIXED] Extra moves in Perft at depth 3
+
+Fixed in commit e59c3816b38f2f1dd960431578dc3ffbed0c7696. Had to allow the double square
+move for the pawns if the intermediate square is empty too.
 
 **To reproduce:**
 1. `uv run python lydia/perft.py --depth 3`
