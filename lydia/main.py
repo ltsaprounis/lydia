@@ -322,19 +322,22 @@ def make_move(move: Move, pos: Position) -> Position | None:
     if moving_piece_type == "K":
         if pos.player == "w":
             new_castling_rights = new_castling_rights.replace("K", "").replace("Q", "")
-            if target == 97:
+            # TODO: Verify this fix better. Check move gen issue 5 in issues log.
+            # The way the code is now everytime the king goes to that square, we add a 
+            # rook ffs.
+            if (target == 97) and ("K" in pos.castling_rights):
                 new_board = _place_piece(new_board, 96, "R")
                 new_board = _place_piece(new_board, 98, ".")
-            elif target == 93:
+            elif target == 93 and ("Q" in pos.castling_rights):
                 new_board = _place_piece(new_board, 94, "R")
                 new_board = _place_piece(new_board, 91, ".")
         elif pos.player == "b":
             new_castling_rights = new_castling_rights.replace("k", "").replace("q", "")
-            if target == 23:
-                new_board = _place_piece(new_board, 24, "R")
+            if target == 23 and ("q" in pos.castling_rights):
+                new_board = _place_piece(new_board, 24, "r")
                 new_board = _place_piece(new_board, 21, ".")
-            elif target == 27:
-                new_board = _place_piece(new_board, 26, "R")
+            elif target == 27 and ("k" in pos.castling_rights):
+                new_board = _place_piece(new_board, 26, "r")
                 new_board = _place_piece(new_board, 28, ".")
     # If the rook moves, remove the right side castling rights
     elif moving_piece_type == "R":
