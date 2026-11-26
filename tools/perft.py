@@ -150,10 +150,12 @@ if __name__ == "__main__":
         n_pos_reference = chess_divide.get(move, None)
         if n_pos_result is None:
             print(
-                f"   {TerminalColor.RED} {move}: Move in reference but not in result divide")
+                f"   {TerminalColor.RED} {move}: Move in reference but not in result divide"
+            )
         elif n_pos_reference is None:
             print(
-                f"   {TerminalColor.RED} {move}: Move in result but not in reference divide")
+                f"   {TerminalColor.RED} {move}: Move in result but not in reference divide"
+            )
         else:
             print(
                 f"    {_color_diff(n_pos_result, n_pos_reference)}{move}: {n_pos_result:,}"
@@ -161,6 +163,15 @@ if __name__ == "__main__":
                     f" (reference {n_pos_reference: ,}, diff is {n_pos_reference - n_pos_result: ,})"
                     if n_pos_reference != n_pos_result else ""
                 )
-                + TerminalColor.NORMAL
             )
+
+        # board from python-chess
+        try:
+            chess_pos = chess.Board(fen=fen)
+            chess_pos.push_uci(move)
+            chess_fen = chess_pos.fen()
+            print(f"        > FEN: {chess_fen}{TerminalColor.NORMAL}")
+            chess_pos.pop()
+        except chess.IllegalMoveError:
+            print(f"        > ILLEGAL MOVE!!!")
 

@@ -2,42 +2,73 @@
 
 ## Move generation issues
 
-### 3 Extra moves in Perft at depth 4
+### 3 Extra moves in Perft at depth 3
+
 **To reproduce:**
-1. `uv run python lydia/perft.py --depth 4`
+1. `uv run python lydia/perft.py --depth 3`
 
 **Output:**
 ```
-Perft result: 200,915
-Duration: 1344421958 nanoseconds (1.344421958 seconds)
-Divide:
-a2a4: 9,412
-a2a3: 8,533
-b2b4: 9,416
-b2b3: 9,429
-c2c4: 9,831
-c2c3: 9,356
-d2d4: 12,563
-d2d3: 12,083
-e2e4: 13,294
-e2e3: 13,268
-f2f4: 9,008
-f2f3: 8,533
-g2g4: 9,412
-g2g3: 9,429
-h2h4: 9,412
-h2h3: 8,533
-b1c3: 10,293
-b1a3: 9,414
-g1h3: 9,410
-g1f3: 10,286
+Perft result: 8,982
+> reference is 8902, diff is -80
+> Duration: 62833833 nanoseconds (0.062833833 seconds)
+> Divide:
+    b2b3: 420
+    a2a3: 380
+    g1f3: 460 (reference  440, diff is -20)
+    h2h4: 420
+    e2e4: 600
+    g1h3: 420 (reference  400, diff is -20)
+    c2c3: 420
+    g2g4: 421
+    b1c3: 460 (reference  440, diff is -20)
+    c2c4: 441
+    a2a4: 420
+    f2f3: 380
+    b2b4: 421
+    h2h3: 380
+    d2d3: 539
+    e2e3: 599
+    g2g3: 420
+    f2f4: 401
+    d2d4: 560
+    b1a3: 420 (reference  400, diff is -20)
 ```
 
-Expected output would be 197,281 (~4K diff) based on the docs here
-https://chessprogramming.org/Perft_Results#initial-position
+The issue is that when the knight is moved, the pawns are allowed to jump over the knight.
+![pawn moves issue](./images/issue-3-move-gen-pawn.png)
 
+The debugging process was done by running the perft test with the python-chess reference
+iteratively from each problematic FEN reducing the depth every time. Eventually you end
+up with an illegal move in the divide result. 
+1. `uv run tools/perft.py --depth 3`
+2. `uv run tools/perft.py --fen "rnbqkbnr/pppppppp/8/8/8/7N/PPPPPPPP/RNBQKB1R b KQkq - 1 1" --depth 2`
+3. `uv run tools/perft.py --fen "rnbqkb1r/pppppppp/5n2/8/8/7N/PPPPPPPP/RNBQKB1R w KQkq - 2 2" --depth 1`
+
+Output after the third step:
+```
+Perft result: 21
+> reference is 20, diff is -1
+> Duration: 160792 nanoseconds (0.000160792 seconds)
+> Divide:
+    b1a3: 1
+        > FEN: rnbqkb1r/pppppppp/5n2/8/8/N6N/PPPPPPPP/R1BQKB1R b KQkq - 3 2
+    ...
+    g2g4: 1
+        > FEN: rnbqkb1r/pppppppp/5n2/8/6P1/7N/PPPPPP1P/RNBQKB1R b KQkq - 0 2
+    d2d3: 1
+        > FEN: rnbqkb1r/pppppppp/5n2/8/8/3P3N/PPP1PPPP/RNBQKB1R b KQkq - 0 2
+    h2h4: Move in result but not in reference divide
+        > ILLEGAL MOVE!!!
+    f2f4: 1
+        > FEN: rnbqkb1r/pppppppp/5n2/8/5P2/7N/PPPPP1PP/RNBQKB1R b KQkq - 0 2
+    ...
+    a2a3: 1
+        > FEN: rnbqkb1r/pppppppp/5n2/8/8/P6N/1PPPPPPP/RNBQKB1R b KQkq - 0 2
+```
 
 ### 2. [FIXED] Missing ~1000 moves in Perft at depth 3.
+
 **To reproduce:**
 1. `uv run python lydia/perft.py --depth 3`
 
