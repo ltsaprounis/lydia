@@ -476,14 +476,14 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
         # promotions
         row = 9 - int(piece_pos / 10)
         base_move = N if piece_white else S
+
         # 2 square moves
-        if piece_white and (row == 1):
-            target_square_pos = piece_pos + 2 * base_move
-            if pos.board[target_square_pos] == ".":
-                yield Move(piece_pos, target_square_pos, "")
-        elif (not piece_white) and (row == 6):
-            target_square_pos = piece_pos + 2 * base_move
-            if pos.board[target_square_pos] == ".":
+        target_square_pos = piece_pos + 2 * base_move
+        in_between_square_pos = piece_pos + base_move
+        if (piece_white and (row == 1)) or ((not piece_white) and (row == 6)):
+            # issue #3 fix, make sure that the square in the row before the target square
+            # is also empty
+            if (pos.board[target_square_pos] == ".") and (pos.board[in_between_square_pos] == "."):
                 yield Move(piece_pos, target_square_pos, "")
         # captures
         captures = (piece_pos + base_move + W, piece_pos + base_move + E)
