@@ -167,14 +167,13 @@ if __name__ == "__main__":
                     if n_pos_reference != n_pos_result else ""
                 )
             )
-
-        # board from python-chess
-        try:
-            chess_pos = chess.Board(fen=fen)
-            chess_pos.push_uci(move)
-            chess_fen = chess_pos.fen()
-            print(f"        > FEN: {chess_fen}{TerminalColor.NORMAL}")
-            chess_pos.pop()
-        except chess.IllegalMoveError:
-            print(f"        > ILLEGAL MOVE!!!")
+            # board from python-chess
+            try:
+                chess_pos = chess.Board(fen=fen)
+                chess_pos.push_uci(move)
+                chess_fen = chess_pos.fen()
+                print(f"        > FEN: {chess_fen}{TerminalColor.NORMAL}")
+                chess_pos.pop()
+            except chess.IllegalMoveError:
+                print(f"        > ILLEGAL MOVE!!!")
 
