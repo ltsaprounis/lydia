@@ -149,7 +149,6 @@ if __name__ == "__main__":
     print("> Divide:")
     moves = list(set(div_result.keys()).union(set(chess_divide)))
     for move in moves:
-        # TODO: Add the FEN here for easier debugging.
         n_pos_result = div_result.get(move, None)
         n_pos_reference = chess_divide.get(move, None)
         if n_pos_result is None:
@@ -160,7 +159,7 @@ if __name__ == "__main__":
             print(
                 f"   {TerminalColor.RED} {move}: Move in result but not in reference divide"
             )
-        else:
+        elif n_pos_reference != n_pos_result:
             print(
                 f"    {_color_diff(n_pos_result, n_pos_reference)}{move}: {n_pos_result:,}"
                 + (
