@@ -2,6 +2,166 @@
 
 ## Move generation issues
 
+### 9. Issue in custome position perft
+
+Position from https://www.chessprogramming.net/perfect-perft/
+
+`uv run tools/perft.py --fen "1k6/1b6/8/8/7R/8/8/4K2R b K - 0 1" --depth 5`
+```
+Perft result: 1,022,040
+> reference is  1,063,513, diff is  41,473
+> Duration: 8929221584 nanoseconds (8.929221584 seconds)
+> Divide:
+    b8a8: 51,185 (reference  54,505, diff is  3,320)
+        > FEN: k7/1b6/8/8/7R/8/8/4K2R w K - 1 2
+    b7h1: 41,555
+        > FEN: 1k6/8/8/8/7R/8/8/4K2b w - - 0 2
+    b8a7: 75,950 (reference  80,992, diff is  5,042)
+        > FEN: 8/kb6/8/8/7R/8/8/4K2R w K - 1 2
+    b7a6: 58,037 (reference  57,850, diff is -187)
+        > FEN: 1k6/8/b7/8/7R/8/8/4K2R w K - 1 2
+    b7c8: 76,348 (reference  67,015, diff is -9,333)
+        > FEN: 1kb5/8/8/8/7R/8/8/4K2R w K - 1 2
+    b7c6: 101,207 (reference  107,267, diff is  6,060)
+        > FEN: 1k6/8/2b5/8/7R/8/8/4K2R w K - 1 2
+    b7d5: 118,804 (reference  125,371, diff is  6,567)
+        > FEN: 1k6/8/8/3b4/7R/8/8/4K2R w K - 1 2
+    b7f3: 84,053 (reference  90,001, diff is  5,948)
+        > FEN: 1k6/8/8/8/7R/5b2/8/4K2R w K - 1 2
+    b7g2: 76,652 (reference  77,566, diff is  914)
+        > FEN: 1k6/8/8/8/7R/8/6b1/4K2R w K - 1 2
+    b7e4: 91,971 (reference  98,364, diff is  6,393)
+        > FEN: 1k6/8/8/8/4b2R/8/8/4K2R w K - 1 2
+    b8c7: 108,428 (reference  115,488, diff is  7,060)
+        > FEN: 8/1bk5/8/8/7R/8/8/4K2R w K - 1 2
+    b7a8: 63,558 (reference  67,938, diff is  4,380)
+        > FEN: bk6/8/8/8/7R/8/8/4K2R w K - 1 2
+    b8c8: 74,292 (reference  79,601, diff is  5,309)
+        > FEN: 2k5/1b6/8/8/7R/8/8/4K2R w K - 1 2
+```
+
+**Deepdives**
+
+Castling is allowed in this postion but my move gen is not allowing it.
+
+`uv run tools/perft.py --fen "k7/8/8/8/4b3/8/8/4K2R w K - 0 3" --depth 2`
+```
+INFO:root:perft completed, n=195, duration 0.001860708 sec
+Perft result: 195
+> reference is  210, diff is  15
+> Duration: 1860708 nanoseconds (0.001860708 seconds)
+> Divide:
+    h1f1: 15
+        > FEN: k7/8/8/8/4b3/8/8/4KR2 b - - 1 3
+    h1g1: 15
+        > FEN: k7/8/8/8/4b3/8/8/4K1R1 b - - 1 3
+    h1h2: 15
+        > FEN: k7/8/8/8/4b3/8/7R/4K3 b - - 1 3
+    h1h5: 15
+        > FEN: k7/8/8/7R/4b3/8/8/4K3 b - - 1 3
+    h1h7: 13
+        > FEN: k7/7R/8/8/4b3/8/8/4K3 b - - 1 3
+    e1f2: 15
+        > FEN: k7/8/8/8/4b3/8/5K2/7R b - - 1 3
+    e1g1: Move in reference but not in result divide
+        > FEN: k7/8/8/8/4b3/8/8/5RK1 b - - 1 3
+    e1d2: 15
+        > FEN: k7/8/8/8/4b3/8/3K4/7R b - - 1 3
+    h1h8: 2
+        > FEN: k6R/8/8/8/4b3/8/8/4K3 b - - 1 3
+    e1e2: 15
+        > FEN: k7/8/8/8/4b3/8/4K3/7R b - - 1 3
+    h1h4: 15
+        > FEN: k7/8/8/8/4b2R/8/8/4K3 b - - 1 3
+    h1h3: 15
+        > FEN: k7/8/8/8/4b3/7R/8/4K3 b - - 1 3
+    e1d1: 15
+        > FEN: k7/8/8/8/4b3/8/8/3K3R b - - 1 3
+    e1f1: 15
+        > FEN: k7/8/8/8/4b3/8/8/5K1R b - - 1 3
+    h1h6: 15
+        > FEN: k7/8/7R/8/4b3/8/8/4K3 b - - 1 3
+```
+
+After the fix that I think I did, there's a missmatch between the perft count and the
+divide count. This means that somehow the pefrt from the positions after the first move
+is made, somehow works.
+
+```zsh
+➜  lydia git:(main) ✗ uv run tools/perft.py --fen "k7/1b6/8/8/4R3/8/8/4K2R b K - 2 2" --depth 3
+INFO:root:perft completed, n=1,985, duration 0.017952417 sec
+Perft result: 1,985
+> reference is  1,866, diff is -119
+> Duration: 17952417 nanoseconds (0.017952417 seconds)
+> Divide:
+    b7d5: 354 (reference  330, diff is -24)
+        > FEN: k7/8/8/3b4/4R3/8/8/4K2R w K - 3 3
+    b7a6: 219
+        > FEN: k7/8/b7/8/4R3/8/8/4K2R w K - 3 3
+    b7c8: 269 (reference  249, diff is -20)
+        > FEN: k1b5/8/8/8/4R3/8/8/4K2R w K - 3 3
+    b7c6: 306 (reference  286, diff is -20)
+        > FEN: k7/8/2b5/8/4R3/8/8/4K2R w K - 3 3
+    a8b8: 307 (reference  287, diff is -20)
+        > FEN: 1k6/1b6/8/8/4R3/8/8/4K2R w K - 3 3
+    a8a7: 305 (reference  285, diff is -20)
+        > FEN: 8/kb6/8/8/4R3/8/8/4K2R w K - 3 3
+    b7e4: 225 (reference  210, diff is -15)
+        > FEN: k7/8/8/8/4b3/8/8/4K2R w K - 0 3
+➜  lydia git:(main) ✗ uv run tools/perft.py --fen "k7/8/8/8/4b3/8/8/4K2R w K - 0 3" --depth 2
+INFO:root:perft completed, n=225, duration 0.002199708 sec
+WARNING:__main__:perft  225 is not matching divide sum  210
+Perft result: 225
+> reference is  210, diff is -15
+> Duration: 2199708 nanoseconds (0.002199708 seconds)
+> Divide:
+    e1d1: 15
+        > FEN: k7/8/8/8/4b3/8/8/3K3R b - - 1 3
+    h1h3: 15
+        > FEN: k7/8/8/8/4b3/7R/8/4K3 b - - 1 3
+    e1g1: 15
+        > FEN: k7/8/8/8/4b3/8/8/5RK1 b - - 1 3
+    e1e2: 15
+        > FEN: k7/8/8/8/4b3/8/4K3/7R b - - 1 3
+    h1h2: 15
+        > FEN: k7/8/8/8/4b3/8/7R/4K3 b - - 1 3
+    h1h7: 13
+        > FEN: k7/7R/8/8/4b3/8/8/4K3 b - - 1 3
+    h1h4: 15
+        > FEN: k7/8/8/8/4b2R/8/8/4K3 b - - 1 3
+    e1f1: 15
+        > FEN: k7/8/8/8/4b3/8/8/5K1R b - - 1 3
+    e1d2: 15
+        > FEN: k7/8/8/8/4b3/8/3K4/7R b - - 1 3
+    h1f1: 15
+        > FEN: k7/8/8/8/4b3/8/8/4KR2 b - - 1 3
+    h1h8: 2
+        > FEN: k6R/8/8/8/4b3/8/8/4K3 b - - 1 3
+    e1f2: 15
+        > FEN: k7/8/8/8/4b3/8/5K2/7R b - - 1 3
+    h1g1: 15
+        > FEN: k7/8/8/8/4b3/8/8/4K1R1 b - - 1 3
+    h1h6: 15
+        > FEN: k7/8/7R/8/4b3/8/8/4K3 b - - 1 3
+    h1h5: 15
+        > FEN: k7/8/8/7R/4b3/8/8/4K3 b - - 1 3
+```
+
+Adding some more debugging in perft, I realise now that the same move is generated twice
+from a position, hence this explains why the dictionary of div is fine but the sum of
+perft is not. The duplicated move in that particular case is `e1g1` white's kingside
+castling.
+
+```
+uv run tools/perft.py --fen "k7/8/8/8/4b3/8/8/4K2R w K - 0 3" --depth 1
+DEBUG:__main__:16 initial moves in perft:
+['e1g1', 'e1e2', 'e1f1', 'e1d1', 'e1f2', 'e1d2', 'e1g1', 'h1h2', 'h1h3', 'h1h4', 'h1h5', 'h1h6', 'h1h7', 'h1h8', 'h1g1', 'h1f1']
+INFO:root:perft completed, n=16, duration 0.000242958 sec
+WARNING:__main__:perft  16 is not matching divide sum  15
+Perft result: 16
+> reference is  15, diff is -1
+```
+
 ### [FIXED] 8. Issue with pawn capturing and promoting at the same time. 
 
 Found it in the code while looking to fix issue 7. 

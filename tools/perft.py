@@ -51,6 +51,7 @@ def perft(pos: Position, depth: int) -> int:
         return 1
     # TODO: Why did I make this a list? this returns a generator anyway...
     moves = list(gen_legal_moves(pos=pos))
+    logger.debug(f"{len(moves)} initial moves in perft:\n{[move_to_uci(m) for m in moves]}")
     for move in moves:
         _pos = make_move(move=move, pos=pos)
         n_moves += perft(_pos, depth - 1) if _pos else 0
