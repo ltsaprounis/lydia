@@ -370,7 +370,11 @@ def make_move(move: Move, pos: Position) -> Position | None:
             new_enpassant_square = source + N
         elif pos.player == "b" and (int(source / 10) == 3 and int(target / 10) == 5):
             new_enpassant_square = source + S
-        # en-passant caputre
+        # en-passant capture
+        if target == pos.enpassant_square:
+            new_board = _place_piece(
+                new_board, target + (10 if pos.player == "w" else -10), "."
+            )
 
     return Position(new_board, new_player, new_castling_rights, new_enpassant_square)
 
@@ -497,9 +501,9 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
             # is also empty
             if (pos.board[target_square_pos] == ".") and (pos.board[in_between_square_pos] == "."):
                 yield Move(piece_pos, target_square_pos, "")
+
         # captures
         captures = (piece_pos + base_move + W, piece_pos + base_move + E)
-        # TODO: issue here with caputre promoting in the same move!
         for target_square_pos in captures:
             if takes(pos.board[target_square_pos]):
             # Capture and promote.
@@ -509,6 +513,7 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
                 else:
                     yield Move(piece_pos, target_square_pos, "")
 
+        # moving forward one square.
         target_square_pos = piece_pos + base_move
         if pos.board[target_square_pos] == ".":
             # promotion
@@ -519,7 +524,7 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
             else:
                 yield Move(piece_pos, target_square_pos, "")
         # enpassant
-        if pos.enpassant_square and pos.enpassant_square in captures:
+        if pos.enpassant_square in captures:
             yield Move(piece_pos, pos.enpassant_square, "")
 
     # sliding pieces
