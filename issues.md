@@ -8,10 +8,9 @@ Found it in the code while looking to fix issue 7.
 
 **To reproduce:** `uv run tools/perft.py --fen "3rk3/4P3/8/8/8/8/8/4K3 w - - 0 1"`
 
-
 ### 7. Extra moves in perft depth 6
 
-`uv run tools`
+`uv run tools/perft.py --depth 6`
 ```
 Perft result: 119,060,538
 > reference is  119,060,324, diff is -214

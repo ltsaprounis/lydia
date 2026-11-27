@@ -517,7 +517,7 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
                     yield Move(piece_pos, target_square_pos, promo)
             # nomral move
             else:
-                yield Move(piece_pos, target_square_pos, promo)
+                yield Move(piece_pos, target_square_pos, "")
         # enpassant
         if pos.enpassant_square and pos.enpassant_square in captures:
             yield Move(piece_pos, pos.enpassant_square, "")
