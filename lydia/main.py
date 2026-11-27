@@ -302,6 +302,18 @@ def make_move(move: Move, pos: Position) -> Position | None:
     # TODO: remove assert
     assert moving_piece not in (".", "#", "\n")
 
+    # Remove castling rights if the rook is taken
+    if moving_to == "R":
+        if ("K" in pos.castling_rights) and (target == 98):
+            new_castling_rights = new_castling_rights.replace("K", "")
+        elif ("Q" in pos.castling_rights) and (target == 91):
+            new_castling_rights = new_castling_rights.replace("Q", "")
+    elif moving_to == "r": 
+        if ("k" in pos.castling_rights) and (target == 28):
+            new_castling_rights = new_castling_rights.replace("k", "")
+        elif ("q" in pos.castling_rights) and (target == 21):
+            new_castling_rights = new_castling_rights.replace("q", "")
+
     # make the move and check if it's legal
     new_board = _place_piece(new_board, source, ".")
     new_board = _place_piece(new_board, target, moving_piece)
@@ -358,8 +370,6 @@ def make_move(move: Move, pos: Position) -> Position | None:
             new_enpassant_square = source + N
         elif pos.player == "b" and (int(source / 10) == 3 and int(target / 10) == 5):
             new_enpassant_square = source + S
-    # if we take the rook of the opponent we need to remove the castling rights if they
-    # have any.
 
     return Position(new_board, new_player, new_castling_rights, new_enpassant_square)
 
