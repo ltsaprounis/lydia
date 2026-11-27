@@ -422,7 +422,7 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
                 if not attacked:
                     yield Move(95, 97, "")
 
-        elif "Q" in pos.castling_rights:
+        if "Q" in pos.castling_rights:
             # TODO: Remove assert later.
             assert pos.board[95] == "K" and pos.board[91] == "R", (
                 f"Queenside castling issue\n{pos.board}"
@@ -457,7 +457,7 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
                 if not attacked:
                     yield Move(25, 27, "")
 
-        elif "q" in pos.castling_rights:
+        if "q" in pos.castling_rights:
             # TODO: Remove assert later.
             assert pos.board[25] == "k" and pos.board[21] == "r", (
                 f"Queenside castling issue\n{pos.board}"

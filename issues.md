@@ -2,7 +2,93 @@
 
 ## Move generation issues
 
-### [FIXED] 9. Issue in custome position perft
+### [FIXED] 10. Issue in custom position perft
+
+Position from https://www.chessprogramming.net/perfect-perft/
+
+```
+➜  lydia git:(main) uv run tools/perft.py --fen "r3k2r/1b4bq/8/8/8/8/7B/R3K2R w KQkq - 0 1" --depth 4
+INFO:root:perft completed, n=1,201,196, duration 9.734032541 sec
+Perft result: 1,201,196
+> reference is  1,274,206, diff is  73,010
+> Duration: 9734032541 nanoseconds (9.734032541 seconds)
+> Divide:
+    a1a5: 45,498 (reference  47,033, diff is  1,535)
+        > FEN: r3k2r/1b4bq/8/R7/8/8/7B/4K2R b Kkq - 1 1
+    h2c7: 58,656 (reference  60,199, diff is  1,543)
+        > FEN: r3k2r/1bB3bq/8/8/8/8/8/R3K2R b KQkq - 1 1
+    e1d2: 52,679 (reference  53,401, diff is  722)
+        > FEN: r3k2r/1b4bq/8/8/8/8/3K3B/R6R b kq - 1 1
+    a1a4: 47,605 (reference  49,150, diff is  1,545)
+        > FEN: r3k2r/1b4bq/8/8/R7/8/7B/4K2R b Kkq - 1 1
+    e1f2: 53,693 (reference  55,433, diff is  1,740)
+        > FEN: r3k2r/1b4bq/8/8/8/8/5K1B/R6R b kq - 1 1
+    h2d6: 57,768 (reference  61,097, diff is  3,329)
+        > FEN: r3k2r/1b4bq/3B4/8/8/8/8/R3K2R b KQkq - 1 1
+    a1d1: 42,124 (reference  42,247, diff is  123)
+        > FEN: r3k2r/1b4bq/8/8/8/8/7B/3RK2R b Kkq - 1 1
+    h1g1: 54,361 (reference  55,938, diff is  1,577)
+        > FEN: r3k2r/1b4bq/8/8/8/8/7B/R3K1R1 b Qkq - 1 1
+    e1c1: Move in reference but not in result divide
+        > FEN: r3k2r/1b4bq/8/8/8/8/7B/2KR3R b kq - 1 1
+    e1e2: 56,149 (reference  57,805, diff is  1,656)
+        > FEN: r3k2r/1b4bq/8/8/8/8/4K2B/R6R b kq - 1 1
+    h2g1: 52,345 (reference  55,333, diff is  2,988)
+        > FEN: r3k2r/1b4bq/8/8/8/8/8/R3K1BR b KQkq - 1 1
+    a1a6: 43,203 (reference  44,730, diff is  1,527)
+        > FEN: r3k2r/1b4bq/R7/8/8/8/7B/4K2R b Kkq - 1 1
+    a1b1: 46,644 (reference  47,958, diff is  1,314)
+        > FEN: r3k2r/1b4bq/8/8/8/8/7B/1R2K2R b Kkq - 1 1
+    a1a7: 34,463 (reference  35,744, diff is  1,281)
+        > FEN: r3k2r/Rb4bq/8/8/8/8/7B/4K2R b Kkq - 1 1
+    a1a2: 48,827 (reference  50,325, diff is  1,498)
+        > FEN: r3k2r/1b4bq/8/8/8/8/R6B/4K2R b Kkq - 1 1
+    h2e5: 56,150 (reference  59,135, diff is  2,985)
+        > FEN: r3k2r/1b4bq/8/4B3/8/8/8/R3K2R b KQkq - 1 1
+    e1f1: 37,820 (reference  39,070, diff is  1,250)
+        > FEN: r3k2r/1b4bq/8/8/8/8/7B/R4K1R b kq - 1 1
+    h1f1: 48,988 (reference  50,602, diff is  1,614)
+        > FEN: r3k2r/1b4bq/8/8/8/8/7B/R3KR2 b Qkq - 1 1
+    h2g3: 59,435 (reference  62,626, diff is  3,191)
+        > FEN: r3k2r/1b4bq/8/8/8/6B1/8/R3K2R b KQkq - 1 1
+    e1d1: 39,430 (reference  39,985, diff is  555)
+        > FEN: r3k2r/1b4bq/8/8/8/8/7B/R2K3R b kq - 1 1
+    a1a8: 4,427
+        > FEN: R3k2r/1b4bq/8/8/8/8/7B/4K2R b Kk - 0 1
+    h2f4: 65,635 (reference  69,053, diff is  3,418)
+        > FEN: r3k2r/1b4bq/8/8/5B2/8/8/R3K2R b KQkq - 1 1
+    a1c1: 47,477 (reference  47,557, diff is  80)
+        > FEN: r3k2r/1b4bq/8/8/8/8/7B/2R1K2R b Kkq - 1 1
+    e1g1: 45,276 (reference  46,811, diff is  1,535)
+        > FEN: r3k2r/1b4bq/8/8/8/8/7B/R4RK1 b kq - 1 1
+    h2b8: 53,264 (reference  54,752, diff is  1,488)
+        > FEN: rB2k2r/1b4bq/8/8/8/8/8/R3K2R b KQkq - 1 1
+    a1a3: 49,279 (reference  50,836, diff is  1,557)
+        > FEN: r3k2r/1b4bq/8/8/8/R7/7B/4K2R b Kkq - 1 1
+```
+
+**Deepdives**
+
+```
+➜  lydia git:(main) ✗ uv run tools/perft.py --fen "r3k2r/1b4b1/8/5q2/8/8/8/R3K1BR w KQkq - 2 2" --depth 2
+INFO:root:perft completed, n=1,601, duration 0.0157715 sec
+Perft result: 1,601
+> reference is  1,687, diff is  86
+> Duration: 15771500 nanoseconds (0.0157715 seconds)
+> Divide:
+    ...
+    e1c1: Move in reference but not in result divide
+        > FEN: r3k2r/1b4b1/8/5q2/8/8/8/2KR2BR b kq - 3 2
+    ...
+```
+
+My engine is not showing e1c1 as a legal move from that position, so it's not an issue
+with a missmatch in the update of castling rights.
+
+The issue was an elif in the castling rights instead of if so when both K and Q were
+available, Q was skipped.
+
+### [FIXED] 9. Issue in custom position perft
 
 Position from https://www.chessprogramming.net/perfect-perft/
 
