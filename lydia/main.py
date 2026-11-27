@@ -2,6 +2,7 @@
 
 import argparse
 import fileinput
+import logging
 from typing import Callable, Iterator, Literal, NamedTuple, Optional
 
 from lydia.constants import *
@@ -31,6 +32,10 @@ from lydia.constants import *
 # * Random move player
 # * Automated game between 2 random players.
 # * consider switching \n to # in order to make some checks faster.
+
+logging.basicConfig(level=logging.DEBUG)
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.DEBUG)
 
 
 # Main objects for the game. Might refactor into more OOP later, but considering
@@ -391,7 +396,7 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
 
     # The castling move is represented as the king moving 2 squares towards the
     # direction of the castling rook.
-    if piece_white:
+    if piece == "K":
         if "K" in pos.castling_rights:
             # if either the king, the rook or the square the king needs to pass through
             # attacked squares, castling is not possible.
@@ -407,10 +412,10 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
 
             # if the squares betwen the rook and the king are empty.
             if pos.board[96] == pos.board[97] == ".":
-                # if the the rook the king and the square the king will go through
+                # if the king and the square the king will go through
                 # are not attacked.
                 attacked = False
-                for i in [95, 96, 97, 98]:
+                for i in [95, 96, 97]:
                     if is_square_attacked_by_black(i, pos.board):
                         attacked = True
                         break
@@ -424,16 +429,16 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
             )
             # if the squares betwen the rook and the king are empty.
             if pos.board[92] == pos.board[93] == pos.board[94] == ".":
-                # if the the rook the king and the square the king will go through
+                # if the king and the square the king will go through
                 # are not attacked.
                 attacked = False
-                for i in [91, 93, 94, 95]:
+                for i in [93, 94, 95]:
                     if is_square_attacked_by_black(i, pos.board):
                         attacked = True
                         break
                 if not attacked:
                     yield Move(95, 93, "")
-    else:
+    elif piece == "k":
         if "k" in pos.castling_rights:
             # TODO: Remove assert later.
             assert pos.board[25] == "k" and pos.board[28] == "r", (
@@ -442,10 +447,10 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
 
             # if the squares betwen the rook and the king are empty.
             if pos.board[26] == pos.board[27] == ".":
-                # if the the rook the king and the square the king will go through
+                # if the king and the square the king will go through
                 # are not attacked.
                 attacked = False
-                for i in [25, 26, 27, 28]:
+                for i in [25, 26, 27]:
                     if is_square_attacked_by_white(i, pos.board):
                         attacked = True
                         break
@@ -459,10 +464,10 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
             )
             # if the squares betwen the rook and the king are empty.
             if pos.board[22] == pos.board[23] == pos.board[24] == ".":
-                # if the the rook the king and the square the king will go through
+                # if the king and the square the king will go through
                 # are not attacked.
                 attacked = False
-                for i in [21, 23, 24, 25]:
+                for i in [23, 24, 25]:
                     if is_square_attacked_by_white(i, pos.board):
                         attacked = True
                         break
@@ -556,16 +561,17 @@ def gen_legal_moves(pos: Position) -> Iterator[Move]:
 
     """
     for i, p in enumerate(pos.board):
+        move_gen = gen_pseudolegal_moves(i, pos)
         if p not in (".", "#", "\n"):
-            if p.isupper() and pos.player == "w":
-                for move in gen_pseudolegal_moves(i, pos):
+            if p.isupper() and (pos.player == "w"):
+                for move in move_gen:
                     new_pos = make_move(move, pos)
                     if new_pos and not is_square_attacked_by_black(
                         new_pos.board.find("K"), new_pos.board
                     ):
                         yield move
-            elif p.islower() and pos.player == "b":
-                for move in gen_pseudolegal_moves(i, pos):
+            elif p.islower() and (pos.player == "b"):
+                for move in move_gen:
                     new_pos = make_move(move, pos)
                     if new_pos and not is_square_attacked_by_white(
                         new_pos.board.find("k"), new_pos.board

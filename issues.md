@@ -2,7 +2,7 @@
 
 ## Move generation issues
 
-### 9. Issue in custome position perft
+### [FIXED] 9. Issue in custome position perft
 
 Position from https://www.chessprogramming.net/perfect-perft/
 
@@ -161,6 +161,37 @@ WARNING:__main__:perft  16 is not matching divide sum  15
 Perft result: 16
 > reference is  15, diff is -1
 ```
+
+Somehow the rook is triggering a castling move instead of the king in this case, which makes
+little to no sense.
+
+```
+➜  lydia git:(main) ✗ uv run tools/perft.py --fen "k7/8/8/8/4b3/8/8/4K2R w K - 0 3" --depth 1
+DEBUG:lydia.main:white kingside castling move generated.
+DEBUG:lydia.main:legal move gen about to yield e1g1; piece K; pos 95
+DEBUG:lydia.main:legal move gen about to yield e1e2; piece K; pos 95
+DEBUG:lydia.main:legal move gen about to yield e1f1; piece K; pos 95
+DEBUG:lydia.main:legal move gen about to yield e1d1; piece K; pos 95
+DEBUG:lydia.main:legal move gen about to yield e1f2; piece K; pos 95
+DEBUG:lydia.main:legal move gen about to yield e1d2; piece K; pos 95
+DEBUG:lydia.main:white kingside castling move generated.
+DEBUG:lydia.main:legal move gen about to yield e1g1; piece R; pos 98
+DEBUG:lydia.main:legal move gen about to yield h1h2; piece R; pos 98
+DEBUG:lydia.main:legal move gen about to yield h1h3; piece R; pos 98
+DEBUG:lydia.main:legal move gen about to yield h1h4; piece R; pos 98
+DEBUG:lydia.main:legal move gen about to yield h1h5; piece R; pos 98
+DEBUG:lydia.main:legal move gen about to yield h1h6; piece R; pos 98
+DEBUG:lydia.main:legal move gen about to yield h1h7; piece R; pos 98
+DEBUG:lydia.main:legal move gen about to yield h1h8; piece R; pos 98
+DEBUG:lydia.main:legal move gen about to yield h1g1; piece R; pos 98
+DEBUG:lydia.main:legal move gen about to yield h1f1; piece R; pos 98
+DEBUG:__main__:16 initial moves in perft:
+['e1g1', 'e1e2', 'e1f1', 'e1d1', 'e1f2', 'e1d2', 'e1g1', 'h1h2', 'h1h3', 'h1h4', 'h1h5', 'h1h6', 'h1h7', 'h1h8', 'h1g1', 'h1f1']
+```
+
+The problem was that I was checking for the castling conditions but not the piece type
+so both the rook and the king could trigger a castling move. I'm actually surprised that
+this didn't happen in earlier perft tests.
 
 ### [FIXED] 8. Issue with pawn capturing and promoting at the same time. 
 
