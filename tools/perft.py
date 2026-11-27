@@ -22,6 +22,7 @@ from lydia.main import (
 )
 
 
+logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.DEBUG)
 
@@ -124,6 +125,7 @@ if __name__ == "__main__":
     t0 = perf_counter_ns()
     n = perft(pos, depth)
     duration = perf_counter_ns() - t0
+    logging.info(f"perft completed, n={n:,}, duration {duration / (10**9)} sec")
 
     div_result = divide(pos, depth)
     div_sum = sum(div_result.values())
