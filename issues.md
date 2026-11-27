@@ -3,7 +3,77 @@
 ## Move generation issues
 
 
-### 6. Castling rights still there even if the rook is taken
+### 7. Extra moves in perft depth 6
+
+`uv run tools`
+```
+Perft result: 119,060,538
+> reference is  119,060,324, diff is -214
+> Duration: 849312750625 nanoseconds (849.312750625 seconds)
+> Divide:
+    b2b3: 5,310,358
+        > FEN: rnbqkbnr/pppppppp/8/8/8/1P6/P1PPPPPP/RNBQKBNR b KQkq - 0 1
+    b2b4: 5,293,580 (reference  5,293,555, diff is -25)
+        > FEN: rnbqkbnr/pppppppp/8/8/1P6/8/P1PPPPPP/RNBQKBNR b KQkq - 0 1
+    d2d3: 8,073,082
+        > FEN: rnbqkbnr/pppppppp/8/8/8/3P4/PPP1PPPP/RNBQKBNR b KQkq - 0 1
+    a2a4: 5,363,574 (reference  5,363,555, diff is -19)
+        > FEN: rnbqkbnr/pppppppp/8/8/P7/8/1PPPPPPP/RNBQKBNR b KQkq - 0 1
+    g1f3: 5,723,523
+        > FEN: rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1
+    a2a3: 4,463,267
+        > FEN: rnbqkbnr/pppppppp/8/8/8/P7/1PPPPPPP/RNBQKBNR b KQkq - 0 1
+    d2d4: 8,879,595 (reference  8,879,566, diff is -29)
+        > FEN: rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1
+    c2c3: 5,417,640
+        > FEN: rnbqkbnr/pppppppp/8/8/8/2P5/PP1PPPPP/RNBQKBNR b KQkq - 0 1
+    e2e3: 9,726,018
+        > FEN: rnbqkbnr/pppppppp/8/8/8/4P3/PPPP1PPP/RNBQKBNR b KQkq - 0 1
+    h2h4: 5,385,569 (reference  5,385,554, diff is -15)
+        > FEN: rnbqkbnr/pppppppp/8/8/7P/8/PPPPPPP1/RNBQKBNR b KQkq - 0 1
+    f2f3: 4,404,141
+        > FEN: rnbqkbnr/pppppppp/8/8/8/5P2/PPPPP1PP/RNBQKBNR b KQkq - 0 1
+    b1a3: 4,856,835
+        > FEN: rnbqkbnr/pppppppp/8/8/8/N7/PPPPPPPP/R1BQKBNR b KQkq - 1 1
+    g1h3: 4,877,234
+        > FEN: rnbqkbnr/pppppppp/8/8/8/7N/PPPPPPPP/RNBQKB1R b KQkq - 1 1
+    e2e4: 9,771,661 (reference  9,771,632, diff is -29)
+        > FEN: rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1
+    b1c3: 5,708,064
+        > FEN: rnbqkbnr/pppppppp/8/8/8/2N5/PPPPPPPP/R1BQKBNR b KQkq - 1 1
+    g2g4: 5,239,902 (reference  5,239,875, diff is -27)
+        > FEN: rnbqkbnr/pppppppp/8/8/6P1/8/PPPPPP1P/RNBQKBNR b KQkq - 0 1
+    h2h3: 4,463,070
+        > FEN: rnbqkbnr/pppppppp/8/8/8/7P/PPPPPPP1/RNBQKBNR b KQkq - 0 1
+    g2g3: 5,346,260
+        > FEN: rnbqkbnr/pppppppp/8/8/8/6P1/PPPPPP1P/RNBQKBNR b KQkq - 0 1
+    c2c4: 5,866,703 (reference  5,866,666, diff is -37)
+        > FEN: rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b KQkq - 0 1
+    f2f4: 4,890,462 (reference  4,890,429, diff is -33)
+        > FEN: rnbqkbnr/pppppppp/8/8/5P2/8/PPPPP1PP/RNBQKBNR b KQkq - 0 1
+```
+
+**Deepdive:**
+Similarly to issue 6, the resulting position after the move is wrong. An enpassant move
+doesn't capture the pawn and simply moves in the right square.
+`uv run tools/perft.py --fen "rnbqkbnr/ppp2ppp/8/3Pp3/8/8/PP1PPPPP/RNBQKBNR w KQkq e6 0 3" --depth 2`
+```
+Perft result: 838
+> reference is  837, diff is -1
+> Duration: 6737708 nanoseconds (0.006737708 seconds)
+> Divide:
+    e2e3: 38
+        > FEN: rnbqkbnr/ppp2ppp/8/3Pp3/8/4P3/PP1P1PPP/RNBQKBNR b KQkq - 0 3
+    ...
+    d5e6: 38 (reference  37, diff is -1)
+        > FEN: rnbqkbnr/ppp2ppp/4P3/8/8/8/PP1PPPPP/RNBQKBNR b KQkq - 0 3
+    ...
+```
+
+![no capture in enpassant](./images/move-gen-issue-7-en-passant.png)
+
+
+### 6. [FIXED] Castling rights still there even if the rook is taken
 
 `uv run tools/perft.py --depth 6`
 ```
@@ -42,6 +112,8 @@ AssertionError: Kingside castling issue
 #########
 #########
 ```
+
+Fixed this in make_move, I even had a TODO for it in there, but I forgot about it.
 
 ### 5. More moves in Perft of tricky position
 
