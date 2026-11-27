@@ -2,6 +2,12 @@
 
 ## Move generation issues
 
+### 8. Issue with pawn capturing and promoting at the same time. 
+
+Found it in the code while looking to fix issue 7. 
+
+**To reproduce:** `uv run tools/perft.py --fen "3rk3/4P3/8/8/8/8/8/4K3 w - - 0 1"`
+
 
 ### 7. Extra moves in perft depth 6
 
