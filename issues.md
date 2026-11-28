@@ -8,6 +8,53 @@ Position from https://www.chessprogramming.net/perfect-perft/
 
 8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - -; perft 7 = 178633661 and I get 178607393.
 
+```
+(lydia) ➜  lydia git:(main) uv run tools/perft.py --fen "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - -" --depth 7
+INFO:root:perft completed, n=178,607,393, duration 1553.834961417 sec
+Perft result: 178,607,393
+> reference is  178,633,661, diff is  26,268
+> Duration: 1553834961417 nanoseconds (1553.834961417 seconds)
+> Divide:
+    e2e3: 11,424,874 (reference  11,427,551, diff is  2,677)
+        > FEN: 8/2p5/3p4/KP5r/1R3p1k/4P3/6P1/8 b - - 0 1
+    g2g4: 13,634,647 (reference  13,629,805, diff is -4,842)
+        > FEN: 8/2p5/3p4/KP5r/1R3pPk/8/4P3/8 b - - 0 1
+    b4e4: 14,178,948 (reference  14,187,097, diff is  8,149)
+        > FEN: 8/2p5/3p4/KP5r/4Rp1k/8/4P1P1/8 b - - 1 1
+    b4c4: 17,391,533 (reference  17,400,108, diff is  8,575)
+        > FEN: 8/2p5/3p4/KP5r/2R2p1k/8/4P1P1/8 b - - 1 1
+    b4b3: 15,485,741 (reference  15,482,610, diff is -3,131)
+        > FEN: 8/2p5/3p4/KP5r/5p1k/1R6/4P1P1/8 b - - 1 1
+    b4a4: 11,988,400 (reference  11,996,400, diff is  8,000)
+        > FEN: 8/2p5/3p4/KP5r/R4p1k/8/4P1P1/8 b - - 1 1
+    a5a4: 14,136,466 (reference  14,139,786, diff is  3,320)
+        > FEN: 8/2p5/3p4/1P5r/KR3p1k/8/4P1P1/8 b - - 1 1
+    b4b2: 12,757,274 (reference  12,755,330, diff is -1,944)
+        > FEN: 8/2p5/3p4/KP5r/5p1k/8/1R2P1P1/8 b - - 1 1
+    e2e4: 8,859,027 (reference  8,853,383, diff is -5,644)
+        > FEN: 8/2p5/3p4/KP5r/1R2Pp1k/8/6P1/8 b - - 0 1
+    a5a6: 16,020,398 (reference  16,022,983, diff is  2,585)
+        > FEN: 8/2p5/K2p4/1P5r/1R3p1k/8/4P1P1/8 b - - 1 1
+    b4f4: 3,068,681 (reference  3,069,955, diff is  1,274)
+        > FEN: 8/2p5/3p4/KP5r/5R1k/8/4P1P1/8 b - - 0 1
+    b4d4: 15,987,794 (reference  15,996,777, diff is  8,983)
+        > FEN: 8/2p5/3p4/KP5r/3R1p1k/8/4P1P1/8 b - - 1 1
+    b4b1: 19,484,235 (reference  19,481,757, diff is -2,478)
+        > FEN: 8/2p5/3p4/KP5r/5p1k/8/4P1P1/1R6 b - - 1 1
+    g2g3: 4,189,375 (reference  4,190,119, diff is  744)
+        > FEN: 8/2p5/3p4/KP5r/1R3p1k/6P1/4P3/8 b - - 0 1
+```
+
+**Deepdives**
+
+One issue seems to be that en-passanting your way out of a check is not available as a move.
+![why you no enpassant?](./images/move-gen-issue-11.png)
+
+The issue seems to be in the make_move in pawns, line 370. (that was not it)
+
+The real issue is that in make move we check if the king is attacked after the basic move before
+the pawn moves!
+
 ### [FIXED] 10. Issue in custom position perft
 
 Position from https://www.chessprogramming.net/perfect-perft/

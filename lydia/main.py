@@ -323,6 +323,21 @@ def make_move(move: Move, pos: Position) -> Position | None:
     new_board = _place_piece(new_board, source, ".")
     new_board = _place_piece(new_board, target, moving_piece)
 
+    # pawn moves, promotions and enpassants
+    if moving_piece_type == "P":
+        if promo != "":
+            new_board = _place_piece(new_board, target, promo)
+        # en-passant available
+        elif pos.player == "w" and (int(source / 10) == 8 and int(target / 10) == 6):
+            new_enpassant_square = source + N
+        elif pos.player == "b" and (int(source / 10) == 3 and int(target / 10) == 5):
+            new_enpassant_square = source + S
+        # en-passant capture
+        if target == pos.enpassant_square:
+            new_board = _place_piece(
+                new_board, target + (10 if pos.player == "w" else -10), "."
+            )
+
     # if after the basic move is made the king is in check then the move was not legal
     # in the first place.
     if pos.player == "w" and is_square_attacked_by_black(
@@ -366,21 +381,7 @@ def make_move(move: Move, pos: Position) -> Position | None:
                 new_castling_rights = new_castling_rights.replace("k", "")
             elif source == 21 and ("q" in new_castling_rights):
                 new_castling_rights = new_castling_rights.replace("q", "")
-    # pawn moves, promotions and enpassants
-    elif moving_piece_type == "P":
-        if promo != "":
-            new_board = _place_piece(new_board, target, promo)
-        # en-passant available
-        elif pos.player == "w" and (int(source / 10) == 8 and int(target / 10) == 6):
-            new_enpassant_square = source + N
-        elif pos.player == "b" and (int(source / 10) == 3 and int(target / 10) == 5):
-            new_enpassant_square = source + S
-        # en-passant capture
-        if target == pos.enpassant_square:
-            new_board = _place_piece(
-                new_board, target + (10 if pos.player == "w" else -10), "."
-            )
-
+    
     return Position(new_board, new_player, new_castling_rights, new_enpassant_square)
 
 
