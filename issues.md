@@ -2,6 +2,12 @@
 
 ## Move generation issues
 
+### 11. Issue in custom position perft
+
+Position from https://www.chessprogramming.net/perfect-perft/
+
+8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - -; perft 7 = 178633661 and I get 178607393.
+
 ### [FIXED] 10. Issue in custom position perft
 
 Position from https://www.chessprogramming.net/perfect-perft/
