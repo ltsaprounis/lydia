@@ -25,8 +25,8 @@ from lydia.constants import *
 #   with partial functions. TBC if we do this.
 # * Do proper logging
 # * Board state to FEN
-# * Benchmarking move generation with python-chess.
-# * perft tests
+# - Benchmarking move generation with python-chess.
+# - perft tests
 # * Add a Counter for board postions for repetition rules.
 # * PGN exporting
 # * Random move player
@@ -326,7 +326,11 @@ def make_move(move: Move, pos: Position) -> Position | None:
     # pawn moves, promotions and enpassants
     if moving_piece_type == "P":
         if promo != "":
-            new_board = _place_piece(new_board, target, promo)
+            new_board = _place_piece(
+                new_board,
+                target,
+                promo.upper() if  pos.player == "w" else promo.lower()
+            )
         # en-passant available
         elif pos.player == "w" and (int(source / 10) == 8 and int(target / 10) == 6):
             new_enpassant_square = source + N
@@ -381,7 +385,7 @@ def make_move(move: Move, pos: Position) -> Position | None:
                 new_castling_rights = new_castling_rights.replace("k", "")
             elif source == 21 and ("q" in new_castling_rights):
                 new_castling_rights = new_castling_rights.replace("q", "")
-    
+
     return Position(new_board, new_player, new_castling_rights, new_enpassant_square)
 
 

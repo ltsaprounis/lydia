@@ -2,7 +2,7 @@
 
 ## Move generation issues
 
-### 11. Issue in custom position perft
+### [FIXED] 11. Issue in custom position perft
 
 Position from https://www.chessprogramming.net/perfect-perft/
 
@@ -53,7 +53,56 @@ One issue seems to be that en-passanting your way out of a check is not availabl
 The issue seems to be in the make_move in pawns, line 370. (that was not it)
 
 The real issue is that in make move we check if the king is attacked after the basic move before
-the pawn moves!
+the pawn moves! 
+
+After fixing this issue perft now fails in the opposite direction. It allows more moves
+than the reference.
+
+```
+➜  lydia git:(main) ✗ uv run tools/perft.py --fen "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - -" --depth 7
+INFO:root:perft completed, n=178,682,932, duration 1552.69257425 sec
+Perft result: 178,682,932
+> reference is  178,633,661, diff is -49,271
+> Duration: 1552692574250 nanoseconds (1552.69257425 seconds)
+> Divide:
+    b4b1: 19,494,948 (reference  19,481,757, diff is -13,191)
+        > FEN: 8/2p5/3p4/KP5r/5p1k/8/4P1P1/1R6 b - - 1 1
+    g2g4: 13,636,227 (reference  13,629,805, diff is -6,422)
+        > FEN: 8/2p5/3p4/KP5r/1R3pPk/8/4P3/8 b - - 0 1
+    b4b2: 12,765,243 (reference  12,755,330, diff is -9,913)
+        > FEN: 8/2p5/3p4/KP5r/5p1k/8/1R2P1P1/8 b - - 1 1
+    e2e4: 8,861,067 (reference  8,853,383, diff is -7,684)
+        > FEN: 8/2p5/3p4/KP5r/1R2Pp1k/8/6P1/8 b - - 0 1
+    b4b3: 15,494,671 (reference  15,482,610, diff is -12,061)
+        > FEN: 8/2p5/3p4/KP5r/5p1k/1R6/4P1P1/8 b - - 1 1
+```
+
+The issue is that in black pawns promote to white pieces...
+
+![pawn was a double agent](.images/move-gen-issue-11-pawn-promo-white.png)
+
+```
+➜  lydia git:(main) ✗ uv run tools/perft.py --fen "8/2p5/K2p4/1P5r/7k/3R4/4P1p1/8 b - - 1 3" --depth 2
+INFO:root:perft completed, n=368, duration 0.003447167 sec
+Perft result: 368
+> reference is  322, diff is -46
+> Duration: 3447167 nanoseconds (0.003447167 seconds)
+> Divide:
+    g2g1r: 32 (reference  18, diff is -14)
+        > FEN: 8/2p5/K2p4/1P5r/7k/3R4/4P3/6r1 w - - 0 4
+    g2g1n: 20 (reference  18, diff is -2)
+        > FEN: 8/2p5/K2p4/1P5r/7k/3R4/4P3/6n1 w - - 0 4
+    g2g1q: 39 (reference  17, diff is -22)
+        > FEN: 8/2p5/K2p4/1P5r/7k/3R4/4P3/6q1 w - - 0 4
+    g2g1b: 25 (reference  17, diff is -8)
+        > FEN: 8/2p5/K2p4/1P5r/7k/3R4/4P3/6b1 w - - 0 4
+➜  lydia git:(main) ✗ uv run tools/perft.py --fen "8/2p5/K2p4/1P5r/7k/3R4/4P3/6q1 w - - 0 4" --depth 1
+INFO:root:perft completed, n=17, duration 0.000176875 sec
+Perft result: 17
+```
+
+Also note that UCI accepts lowercase only for promtions so that's something to fix in
+general.
 
 ### [FIXED] 10. Issue in custom position perft
 
