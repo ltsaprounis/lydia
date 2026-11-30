@@ -79,7 +79,7 @@ Perft result: 178,682,932
 
 The issue is that in black pawns promote to white pieces...
 
-![pawn was a double agent](.images/move-gen-issue-11-pawn-promo-white.png)
+![pawn was a double agent](./images/move-gen-issue-11-pawn-promo-white.png)
 
 ```
 ➜  lydia git:(main) ✗ uv run tools/perft.py --fen "8/2p5/K2p4/1P5r/7k/3R4/4P1p1/8 b - - 1 3" --depth 2
