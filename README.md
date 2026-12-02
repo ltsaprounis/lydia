@@ -17,3 +17,14 @@ The ambition is that the engine will support the
 You will also be able to play with a fancy CLI. Just zooom in a lot in your terminal.  
 ![cli image](./images/board_cli.png)
 
+## Credit where it's due
+
+I got the idea for this project after watching the amazing series on developing a chess
+engine by [Sebastian Lague](https://youtube.com/playlist?list=PLFt_AvWsXl0cvHyu32ajwh2qU1i6hl77c&si=7-tPKmdEF7NACJDx)
+
+The board representation and move generation are heavily inspired by
+[thomasahle/sunfish](https://github.com/thomasahle/sunfish)
+
+I only felt confident on my move generation after running it through the perft data from
+[AndyGrant/Ethereal](https://github.com/AndyGrant/Ethereal) (see [data/perft_data](/data/perft_data/README.md))
+
