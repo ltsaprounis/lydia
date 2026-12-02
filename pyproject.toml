@@ -9,9 +9,18 @@ dependencies = [ ] # The ambition is to keep this empty until it's time for NNUE
 
 [dependency-groups]
 dev = [
+    # unit tests
     "pytest >=8.1.1,<9",
+    # to ensure the code is not hurting peoples' eyes
     "ruff",
-    "chess"
+    # fancy progress bar
+    "tqdm",
+    # perft benchmark
+    "chess",
+    # for performance reports etc.
+    "matplotlib",
+    "pandas",
+    "numpy"
 ]
 
 [build-system]
