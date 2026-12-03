@@ -1,9 +1,13 @@
 """Parses the perft input from https://github.com/AndyGrant/Ethereal/blob/master/src/perft/standard.epd"""
+import argparse
 import time
 from typing import Literal
 import signal
 from pathlib import Path
 import logging
+import uuid
+import json
+from datetime import datetime
 
 from tqdm import tqdm
 import pandas as pd
@@ -13,8 +17,8 @@ from tools.perft import perft
 
 from lydia.main import fen_to_position_repr
 
-DEFAULT_FILE_PATH = Path(__file__).parent.parent.joinpath(Path("data/perft_data/standard.epd"))
-# 10 minutes
+RUN_DIRECTORY_PARENT = Path(__file__).parent.joinpath("batch_perft_runs") 
+DEFAULT_INPUT_FILE_PATH = Path(__file__).parent.parent.joinpath(Path("data/perft_data/standard.epd"))
 DEFAULT_TIME_PER_TEST_SEC = 60
 # after x number of timeouts we break
 DEFAULT_TIMEOUT_BUDGET = 2
@@ -27,10 +31,8 @@ plt.set_loglevel(level="WARNING")
 # Note: last run got up to 750 (of 759) cases and all of them were correct.
 
 #TODO: 
-#   - Store a csv with the times it takes for each position (target nodes, perft result,
-#     depth etc.) so that I can plot and benchmark the performance later on. (Will need
-#     matplotlib as a dev dependency).
 #   - Add argparse for path, timout_budget, time_per_test etc.
+#   - Add a run manifest json
 
 class timer:
     """Context manager for timing stuff"""
@@ -84,15 +86,27 @@ def parse_file(file_path: Path) -> list[tuple[str, int, int]]:
     return case_list
 
 if __name__ == "__main__":
-    cases = parse_file(DEFAULT_FILE_PATH)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--time_per_test_sec", type=int, required=False, default=DEFAULT_TIME_PER_TEST_SEC)
+    parser.add_argument("--timeout_budget", type=int, required=False, default=DEFAULT_TIMEOUT_BUDGET)
+    parser.add_argument("--input_file_path", type=str, required=False, default=DEFAULT_INPUT_FILE_PATH)
+    args = parser.parse_args()
+
+    timeout_budget = args.timeout_budget
+    time_per_test_sec = args.time_per_test_sec
+    input_file_path = args.input_file_path
+
+    cases = parse_file(input_file_path)
+
     success_counter = 0
     failure_counter = 0
-    # after x timouts we stop completely, since the nodes are increasing after each
+    # after x timeouts we stop completely, since the nodes are increasing after each
     # entry, the next nodes are even more likely to timeout.
-    timeout_budget = DEFAULT_TIMEOUT_BUDGET
+    timeout_attempts_remaining = timeout_budget
     counter = 0
     status_type = Literal["success", "failure", "timeout"]
     entries: list[tuple[int | None, int | None, int | None, status_type, float | None, str | None]] = []
+
     try:
         d = None
         n = None
@@ -101,7 +115,7 @@ if __name__ == "__main__":
         status = None
         for fen, d, n in tqdm(cases):
             try: 
-                with timeout(seconds=DEFAULT_TIME_PER_TEST_SEC):
+                with timeout(seconds=time_per_test_sec):
                     with timer() as t:
                         pn = perft(fen_to_position_repr(fen), d)
                         counter += 1
@@ -113,34 +127,56 @@ if __name__ == "__main__":
                             success_counter += 1
                             status = "success"
             except TimeoutError:
-                timeout_budget -= 1
+                timeout_attempts_remaining -= 1
                 status = "timeout"
             entries.append(
                 (n, pn, d, status, t.duration if t is not None else None, fen)
             )
-            if timeout_budget == 0:
+            if timeout_attempts_remaining == 0:
                 break
-        if timeout_budget == 0:
+        if timeout_attempts_remaining == 0:
             print(
-                f"Stopping after {DEFAULT_TIMEOUT_BUDGET} timeouts (timeout limit set to"
-                f" {DEFAULT_TIME_PER_TEST_SEC}) after {counter} iterations."
+                f"Stopping after {timeout_budget} timeouts (timeout limit set to"
+                f" {time_per_test_sec}) after {counter} iterations."
                 f" Latest iteration that timed-out had {n} nodes at depth {d}."
             )
     finally:
-        # In case of KeyboardInterupt etc.
-        df = pd.DataFrame(
-            data=entries,
-            columns=[
-                "reference_nodes", 
-                "engine_nodes_reached",
-                "depth",
-                "test_status",
-                "test_duration",
-                "fen"
-            ]
-        )
-        mask = df["test_status"] == "success"
-        plt.scatter(df[mask]["engine_nodes_reached"], df[mask]["test_duration"])
-        plt.show()
+        # In case of KeyboardInterupt.
         print(f"success: {success_counter} / {counter}\nfailure: {failure_counter} / {counter}")
+
+        # store the run artefacts
+        if len(entries) > 0:
+            run_dir = RUN_DIRECTORY_PARENT.joinpath(
+                datetime.now().strftime(format="%Y%m%d-%H%M%S") + "_" + str(uuid.uuid1())
+            )
+            # check if the run parent dir exists otherwise make it
+            if not RUN_DIRECTORY_PARENT.is_dir():
+                RUN_DIRECTORY_PARENT.mkdir()
+            run_dir.mkdir()
+            run_manifest = {
+                "input_file_path": str(input_file_path),
+                "time_per_test_sec": time_per_test_sec,
+                "timeout_budget": timeout_budget,
+                "run_datetime": datetime.now().strftime("%Y-%m-%d %H:%M:%S") 
+            }
+            run_dir.joinpath("manifest.json").write_text(json.dumps(run_manifest, indent=2))
+            df = pd.DataFrame(
+                data=entries,
+                columns=[
+                    "reference_nodes", 
+                    "engine_nodes_reached",
+                    "depth",
+                    "test_status",
+                    "test_duration",
+                    "fen"
+                ]
+            )
+            mask = df["test_status"] == "success"
+            plt.scatter(df[mask]["engine_nodes_reached"], df[mask]["test_duration"])
+            plt.xlabel("nodes reached")
+            plt.ylabel("time (sec)")
+            plt.title("Perft test: time for nodes reached")
+            plt.savefig(run_dir.joinpath("duration_per_node_num.png"))
+            plt.show()
+            df.to_csv(run_dir.joinpath("batch_perft_results.csv"))
 

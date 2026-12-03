@@ -209,4 +209,5 @@ __marimo__/
 .DS_Store
 
 uv.lock
+tools/batch_perft_runs/
 
