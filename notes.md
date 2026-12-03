@@ -1,9 +1,8 @@
 # NOTES
-
 Notes TODOs, useful resources etc.
 
 ## TODOs:
-- [ ] Function that converts a move object to UCI move string and its inverse.
+- [x] Function that converts a move object to UCI move string and its inverse.
 - [ ] Function that converts the board repr to FEN.
 
 ## Ideas
@@ -73,7 +72,7 @@ string for the board representation.
  the opponent before castling. (I think I prefer to check beforehand)
 
 ## UCI
-The minimum UCI requirements for some popular platforms (mostly SPRT) are:   
+The minimum UCI requirements for some popular platforms (mostly SPRT) are:
 
 **GUI to Engine:**
 * `go`  

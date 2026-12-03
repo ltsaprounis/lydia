@@ -1,6 +1,7 @@
 # Issues Log
 
 ## Move generation issues
+After fixing issue 11, move generation seems to work!
 
 ### [FIXED] 11. Issue in custom position perft
 
