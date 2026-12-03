@@ -5,7 +5,7 @@ Why call it lydia? Long story, but to make a long story short, it's named after 
 plays chess.
 
 This is a **non-AI coding project**. As a professional, the responsible thing to do is using
-the best tool for the job, and coding agents beat me typing in my IDE day of the week,
+the best tool for the job, and coding agents beat me typing in my IDE any day of the week,
 but as we code less and less for our jobs, I found myself missing it.
 Vibe-coding pet-projects doesn't seem to fill in that gap so here I am coding a bad chess
 engine by hand pretending it's still 2021.
