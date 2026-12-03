@@ -30,10 +30,6 @@ plt.set_loglevel(level="WARNING")
 
 # Note: last run got up to 750 (of 759) cases and all of them were correct.
 
-#TODO: 
-#   - Add argparse for path, timout_budget, time_per_test etc.
-#   - Add a run manifest json
-
 class timer:
     """Context manager for timing stuff"""
 
