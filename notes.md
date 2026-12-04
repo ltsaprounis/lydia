@@ -1,6 +1,15 @@
 # NOTES
 Notes TODOs, useful resources etc.
 
+## Minimum requirements for a basic chess engine
+Below are the minimum requirements for a basic chess engine, summarised from
+[chessprogramming.org/Getting_Started](https://chessprogramming.org/Getting_Started):
+- [x] **Move generation:** Done, mailbox approach sunfish inspired, is now valid but
+    needs optimisation to become faster (and maybe use less memory?).
+- [ ] **Position evaluation:** TBD (next in line)
+- [ ] **Engine time management:** TBD
+- [ ] **Search:** TBD
+
 ## TODOs:
 - [x] Function that converts a move object to UCI move string and its inverse.
 - [ ] Function that converts the board repr to FEN.
