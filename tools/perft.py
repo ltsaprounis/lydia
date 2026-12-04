@@ -4,23 +4,19 @@ Requires development dependencies to run comparisons against python chess.
 """
 
 import argparse
-from enum import Enum
-from time import perf_counter_ns
-from copy import deepcopy
 import logging
+from time import perf_counter_ns
 
 import chess
 
 from lydia.constants import STARTING_FEN
 from lydia.main import (
     Position,
-    Move,
     fen_to_position_repr,
-    make_move,
     gen_legal_moves,
+    make_move,
     move_to_uci,
 )
-
 
 logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger(__name__)
@@ -32,6 +28,7 @@ logger.setLevel(logging.DEBUG)
 # TODO: Create a json doc of known / correct positions and perft results at different
 # depths or use this txt file instead:
 # https://www.madchess.net/wp-content/uploads/tests/TestPositions.txt
+
 
 class TerminalColor:
     GREEN = "\033[92m"
@@ -137,12 +134,17 @@ if __name__ == "__main__":
     chess_pos = chess.Board(fen=fen)
     chess_n = _python_chess_perft(pos=chess_pos, depth=depth)
     chess_divide = _python_chess_divide(pos=chess_pos, depth=depth)
-    assert chess_n == sum(chess_divide.values()), "python chess perft is not matching divide sum"
-
+    assert chess_n == sum(chess_divide.values()), (
+        "python chess perft is not matching divide sum"
+    )
 
     print(f"{_color_diff(n, chess_n)}Perft result: {n:,}")
     print(
-        (f"> reference is {chess_n: ,}, diff is {chess_n - n: ,}" if n != chess_n else "")
+        (
+            f"> reference is {chess_n: ,}, diff is {chess_n - n: ,}"
+            if n != chess_n
+            else ""
+        )
         + TerminalColor.NORMAL
     )
     print(f"> Duration: {duration} nanoseconds ({duration / (10**9)} seconds)")
@@ -164,7 +166,8 @@ if __name__ == "__main__":
                 f"    {_color_diff(n_pos_result, n_pos_reference)}{move}: {n_pos_result:,}"
                 + (
                     f" (reference {n_pos_reference: ,}, diff is {n_pos_reference - n_pos_result: ,})"
-                    if n_pos_reference != n_pos_result else ""
+                    if n_pos_reference != n_pos_result
+                    else ""
                 )
             )
             # board from python-chess
@@ -175,5 +178,4 @@ if __name__ == "__main__":
                 print(f"        > FEN: {chess_fen}{TerminalColor.NORMAL}")
                 chess_pos.pop()
             except chess.IllegalMoveError:
-                print(f"        > ILLEGAL MOVE!!!")
-
+                print("        > ILLEGAL MOVE!!!")

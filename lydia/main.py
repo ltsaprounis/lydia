@@ -266,7 +266,7 @@ def get_square_coordinates(idx) -> tuple[int, int]:
 def move_to_uci(move: Move) -> str:
     """Converts the internal Move object to the UCI move representation equivalent.
 
-     Examples
+    Examples
     --------
     >>> move_to_uci(Move(source=81, target=61, promotion=""))
     'a2a4'
@@ -313,7 +313,7 @@ def make_move(move: Move, pos: Position) -> Position | None:
             new_castling_rights = new_castling_rights.replace("K", "")
         elif ("Q" in pos.castling_rights) and (target == 91):
             new_castling_rights = new_castling_rights.replace("Q", "")
-    elif moving_to == "r": 
+    elif moving_to == "r":
         if ("k" in pos.castling_rights) and (target == 28):
             new_castling_rights = new_castling_rights.replace("k", "")
         elif ("q" in pos.castling_rights) and (target == 21):
@@ -327,9 +327,7 @@ def make_move(move: Move, pos: Position) -> Position | None:
     if moving_piece_type == "P":
         if promo != "":
             new_board = _place_piece(
-                new_board,
-                target,
-                promo.upper() if  pos.player == "w" else promo.lower()
+                new_board, target, promo.upper() if pos.player == "w" else promo.lower()
             )
         # en-passant available
         elif pos.player == "w" and (int(source / 10) == 8 and int(target / 10) == 6):
@@ -509,14 +507,16 @@ def gen_pseudolegal_moves(piece_pos: int, pos: Position) -> Iterator[Move]:
         if (piece_white and (row == 1)) or ((not piece_white) and (row == 6)):
             # issue #3 fix, make sure that the square in the row before the target square
             # is also empty
-            if (pos.board[target_square_pos] == ".") and (pos.board[in_between_square_pos] == "."):
+            if (pos.board[target_square_pos] == ".") and (
+                pos.board[in_between_square_pos] == "."
+            ):
                 yield Move(piece_pos, target_square_pos, "")
 
         # captures
         captures = (piece_pos + base_move + W, piece_pos + base_move + E)
         for target_square_pos in captures:
             if takes(pos.board[target_square_pos]):
-            # Capture and promote.
+                # Capture and promote.
                 if (piece_white and (row == 6)) or ((not piece_white) and (row == 1)):
                     for promo in ("Q", "R", "N", "B"):
                         yield Move(piece_pos, target_square_pos, promo)

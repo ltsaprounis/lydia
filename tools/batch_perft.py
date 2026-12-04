@@ -1,24 +1,26 @@
 """Parses the perft input from https://github.com/AndyGrant/Ethereal/blob/master/src/perft/standard.epd"""
-import argparse
-import time
-from typing import Literal
-import signal
-from pathlib import Path
-import logging
-import uuid
-import json
-from datetime import datetime
 
-from tqdm import tqdm
+import argparse
+import json
+import logging
+import signal
+import time
+import uuid
+from datetime import datetime
+from pathlib import Path
+from typing import Literal
+
 import pandas as pd
 from matplotlib import pyplot as plt
-
-from tools.perft import perft
+from tqdm import tqdm
 
 from lydia.main import fen_to_position_repr
+from tools.perft import perft
 
-RUN_DIRECTORY_PARENT = Path(__file__).parent.joinpath("batch_perft_runs") 
-DEFAULT_INPUT_FILE_PATH = Path(__file__).parent.parent.joinpath(Path("data/perft_data/standard.epd"))
+RUN_DIRECTORY_PARENT = Path(__file__).parent.joinpath("batch_perft_runs")
+DEFAULT_INPUT_FILE_PATH = Path(__file__).parent.parent.joinpath(
+    Path("data/perft_data/standard.epd")
+)
 DEFAULT_TIME_PER_TEST_SEC = 60
 # after x number of timeouts we break
 DEFAULT_TIMEOUT_BUDGET = 2
@@ -29,6 +31,7 @@ logger.setLevel(logging.INFO)
 plt.set_loglevel(level="WARNING")
 
 # Note: last run got up to 750 (of 759) cases and all of them were correct.
+
 
 class timer:
     """Context manager for timing stuff"""
@@ -64,7 +67,7 @@ class timeout:
 
 
 def parse_file(file_path: Path) -> list[tuple[str, int, int]]:
-    """parses the perft file"""
+    """Parses the perft file"""
     case_list = []
     with open(file_path, mode="r") as f:
         while line := f.readline():
@@ -81,11 +84,21 @@ def parse_file(file_path: Path) -> list[tuple[str, int, int]]:
     case_list.sort(key=lambda x: x[-1])
     return case_list
 
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--time_per_test_sec", type=int, required=False, default=DEFAULT_TIME_PER_TEST_SEC)
-    parser.add_argument("--timeout_budget", type=int, required=False, default=DEFAULT_TIMEOUT_BUDGET)
-    parser.add_argument("--input_file_path", type=str, required=False, default=DEFAULT_INPUT_FILE_PATH)
+    parser.add_argument(
+        "--time_per_test_sec",
+        type=int,
+        required=False,
+        default=DEFAULT_TIME_PER_TEST_SEC,
+    )
+    parser.add_argument(
+        "--timeout_budget", type=int, required=False, default=DEFAULT_TIMEOUT_BUDGET
+    )
+    parser.add_argument(
+        "--input_file_path", type=str, required=False, default=DEFAULT_INPUT_FILE_PATH
+    )
     args = parser.parse_args()
 
     timeout_budget = args.timeout_budget
@@ -101,7 +114,9 @@ if __name__ == "__main__":
     timeout_attempts_remaining = timeout_budget
     counter = 0
     status_type = Literal["success", "failure", "timeout"]
-    entries: list[tuple[int | None, int | None, int | None, status_type, float | None, str | None]] = []
+    entries: list[
+        tuple[int | None, int | None, int | None, status_type, float | None, str | None]
+    ] = []
 
     try:
         d = None
@@ -110,7 +125,7 @@ if __name__ == "__main__":
         t = None
         status = None
         for fen, d, n in tqdm(cases):
-            try: 
+            try:
                 with timeout(seconds=time_per_test_sec):
                     with timer() as t:
                         pn = perft(fen_to_position_repr(fen), d)
@@ -138,12 +153,16 @@ if __name__ == "__main__":
             )
     finally:
         # In case of KeyboardInterupt.
-        print(f"success: {success_counter} / {counter}\nfailure: {failure_counter} / {counter}")
+        print(
+            f"success: {success_counter} / {counter}\nfailure: {failure_counter} / {counter}"
+        )
 
         # store the run artefacts
         if len(entries) > 0:
             run_dir = RUN_DIRECTORY_PARENT.joinpath(
-                datetime.now().strftime(format="%Y%m%d-%H%M%S") + "_" + str(uuid.uuid1())
+                datetime.now().strftime(format="%Y%m%d-%H%M%S")
+                + "_"
+                + str(uuid.uuid1())
             )
             # check if the run parent dir exists otherwise make it
             if not RUN_DIRECTORY_PARENT.is_dir():
@@ -153,19 +172,21 @@ if __name__ == "__main__":
                 "input_file_path": str(input_file_path),
                 "time_per_test_sec": time_per_test_sec,
                 "timeout_budget": timeout_budget,
-                "run_datetime": datetime.now().strftime("%Y-%m-%d %H:%M:%S") 
+                "run_datetime": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             }
-            run_dir.joinpath("manifest.json").write_text(json.dumps(run_manifest, indent=2))
+            run_dir.joinpath("manifest.json").write_text(
+                json.dumps(run_manifest, indent=2)
+            )
             df = pd.DataFrame(
                 data=entries,
                 columns=[
-                    "reference_nodes", 
+                    "reference_nodes",
                     "engine_nodes_reached",
                     "depth",
                     "test_status",
                     "test_duration",
-                    "fen"
-                ]
+                    "fen",
+                ],
             )
             mask = df["test_status"] == "success"
             plt.scatter(df[mask]["engine_nodes_reached"], df[mask]["test_duration"])
@@ -175,4 +196,3 @@ if __name__ == "__main__":
             plt.savefig(run_dir.joinpath("duration_per_node_num.png"))
             plt.show()
             df.to_csv(run_dir.joinpath("batch_perft_results.csv"))
-

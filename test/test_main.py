@@ -4,13 +4,13 @@ import pytest
 
 from lydia.constants import STARTING_FEN
 from lydia.main import (
-    Position,
     Move,
-    gen_legal_moves,
-    make_move,
+    Position,
     fen_to_position_repr,
+    gen_legal_moves,
     get_square_coordinates,
     get_square_index,
+    make_move,
 )
 
 # TODO: Add tests for all move generation edge cases (en-passant, castling, promotions

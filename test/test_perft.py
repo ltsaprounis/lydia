@@ -3,10 +3,12 @@
 Positions taken from:
 1. https://www.chessprogramming.net/perfect-perft/
 """
+
 import pytest
 
 from lydia.main import fen_to_position_repr
 from tools.perft import perft
+
 
 @pytest.mark.parametrize(
     argnames=("fen", "depth", "reference"),
@@ -48,11 +50,10 @@ from tools.perft import perft
         # ("8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - -", 7, 178_633_661),
         # ("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq -", 5, 193_690_690),
         # ("r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1", 6, 706_045_033),
-    )
+    ),
 )
 def test_perft(fen: str, depth: int, reference: int) -> None:
     """Perft tests for move generation."""
     pos = fen_to_position_repr(fen)
     n = perft(pos=pos, depth=depth)
     assert n == reference
-
